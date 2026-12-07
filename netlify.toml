@@ -1,0 +1,6 @@
+[build]
+  publish = "."
+  command = "echo 'site estático'"
+
+[functions]
+  directory = "netlify/functions"

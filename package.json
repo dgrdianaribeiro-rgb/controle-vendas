@@ -1,0 +1,9 @@
+{
+  "name": "gestao-de-compra",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/functions": "^6.2.0"
+  }
+}

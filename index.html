@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestão de Compra — Diana Ribeiro</title>
 <meta name="description" content="Painel de vendas, clientes, parcelas e contas a pagar.">
-<meta name="theme-color" content="#2100ff">
+<meta name="theme-color" content="#0B1B4D">
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-dianas-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=2">
@@ -563,6 +563,165 @@
   .gp-det summary::-webkit-details-marker{display:none;}
   .gp-det summary::after{content:' ▾';}
   .gp-det[open] summary::after{content:' ▴';}
+
+  /* =====================================================================
+     VISUAL DE BANCO — app inteiro (vendas + gestão)
+     Fundo cinza-azulado, cartões brancos sem borda com sombra suave,
+     azul-marinho como cor principal, verde = bom, vermelho = atenção.
+     ===================================================================== */
+  :root{
+    --ink:#101828; --paper:#F3F5F9; --paper-dim:#E9EDF4;
+    --volt:#2F54EB; --volt-deep:#1D39C4; --acid:#E8EEFF;
+    --ink-60:#475467; --ink-45:#667085; --ink-35:#98A2B3;
+    --border:rgba(16,24,40,.08);
+    --ok:#12A150; --ok-bg:#E8F7EE;
+    --warn:#B54708; --warn-bg:#FEF4E6;
+    --danger:#E5484D; --danger-bg:#FDECEC;
+    --info-bg:#EEF2FF; --muted-bg:#F2F4F7;
+    --navy:#0B1B4D; --navy2:#1D39C4;
+    --sombra:0 1px 2px rgba(16,24,40,.05), 0 6px 16px rgba(16,24,40,.06);
+    --gp-navy:#0B1B4D; --gp-navy2:#1D39C4;
+    --gp-sombra:0 1px 2px rgba(16,24,40,.05), 0 6px 16px rgba(16,24,40,.06);
+  }
+  body{background:var(--paper);font-variant-numeric:tabular-nums;}
+  body.tema-gestao{background:var(--paper);}
+  h1,h2,h3{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.02em;}
+  ::selection{background:#C7D2FE;color:var(--ink);}
+  .topbar, body.tema-gestao .topbar{background:rgba(255,255,255,.94);border-bottom:none;box-shadow:0 1px 0 rgba(16,24,40,.06);}
+  .brand{color:var(--ink);}
+  .brand-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:16px;letter-spacing:-.01em;}
+  .brand-sub{font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-45);}
+  .month-switch{border:none;background:var(--paper);box-shadow:none;}
+  .month-switch b{font-family:'Manrope',sans-serif;font-weight:800;font-size:.9rem;text-transform:capitalize;}
+  .month-switch button{background:#fff;box-shadow:var(--sombra);}
+  .month-switch button:hover, body.tema-gestao .month-switch button:hover{background:var(--acid);}
+  .icon-btn{border:none;background:var(--paper);}
+  .icon-btn:hover{background:var(--acid);color:var(--volt-deep);}
+  .tabs{gap:6px;padding:10px clamp(16px,5vw,64px) 12px;background:#fff;}
+  .tab-btn{font-family:'Manrope',sans-serif;font-size:.84rem;font-weight:700;letter-spacing:0;text-transform:none;padding:9px 15px;border:none;background:var(--paper);color:var(--ink-60);}
+  .tab-btn:hover{background:var(--acid);color:var(--volt-deep);}
+  .tab-btn.active, body.tema-gestao .tab-btn.active, .tab-btn.tab-gestao.active, body.tema-gestao .tab-btn.tab-gestao.active{background:var(--navy);color:#fff;}
+  .tab-btn.tab-gestao{border:none;color:var(--volt-deep);}
+  .tab-btn.tab-lucro{color:#0E7A43;}
+  .tab-btn.tab-lucro.active{background:#0E7A43;color:#fff;}
+  .panel-head h2{font-size:clamp(1.3rem,3vw,1.7rem);}
+  .search input{border:none;box-shadow:var(--sombra);}
+  .section-title{font-family:'Manrope',sans-serif;font-size:.95rem;font-weight:800;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:28px 0 12px;}
+  .mono{font-family:'Manrope',sans-serif;letter-spacing:0;font-weight:700;}
+
+  .btn, body.tema-gestao .btn{font-family:'Manrope',sans-serif;font-size:.84rem;font-weight:700;letter-spacing:0;border-radius:12px;padding:10px 16px;border:none;background:#fff;color:var(--ink);box-shadow:var(--sombra);}
+  .btn:hover{background:var(--acid);color:var(--volt-deep);}
+  .btn.primary{background:var(--volt);color:#fff;box-shadow:0 6px 14px -6px rgba(47,84,235,.6);}
+  .btn.primary:hover{background:var(--volt-deep);color:#fff;}
+  .btn.ghost, body.tema-gestao .btn.ghost{background:#fff;color:var(--ink-60);box-shadow:var(--sombra);}
+  .btn.danger{background:#fff;color:var(--danger);box-shadow:var(--sombra);}
+  .btn.danger:hover{background:var(--danger);color:#fff;}
+  .btn.wa{background:#E7F8EE;color:#0E7A43;box-shadow:none;}
+  .btn.wa:hover{background:#25D366;color:#fff;}
+  .btn.sm{padding:7px 12px;font-size:.78rem;border-radius:10px;}
+  .btn:disabled:hover{background:#fff;color:var(--ink);}
+
+  .card{border:none;border-radius:20px;box-shadow:var(--sombra);}
+  .card .label{font-family:'Manrope',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-45);}
+  .card .value{font-family:'Manrope',sans-serif;font-weight:800;font-size:1.45rem;}
+  .card.accent{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;}
+  .card.accent .label{color:rgba(255,255,255,.72);}
+  .card.dark{background:var(--ink);color:#fff;}
+  .card.dark .label{color:rgba(255,255,255,.6);}
+  .card.ok .value{color:var(--ok);} .card.danger .value{color:var(--danger);}
+
+  .table-wrap{border:none;border-radius:18px;box-shadow:var(--sombra);}
+  .table th{font-family:'Manrope',sans-serif;font-size:.74rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-45);background:#F8FAFC;}
+  .table td{border-top:1px solid #EEF1F5;}
+  .table tr:hover td{background:#F8FAFF;}
+  .table .num{font-family:'Manrope',sans-serif;font-weight:700;}
+  @media (max-width:780px){
+    .table tr{border-top:1px solid #EEF1F5;}
+    .table td::before{font-family:'Manrope',sans-serif;font-size:.74rem;font-weight:600;text-transform:none;letter-spacing:0;}
+  }
+  .badge{font-family:'Manrope',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:0;text-transform:none;padding:4px 10px;}
+  .cob-card, .gp-card{border:none;box-shadow:var(--sombra);border-radius:20px;}
+  .cob-grid div span, .periodo-resumo div span, .periodo-inputs label, .grupo-tab .t, .grupo-tab .v small, .cal-item .info, .lista-dia, .comp-table th, .pay-toggle .txt, .mes-chip{font-family:'Manrope',sans-serif;text-transform:none;letter-spacing:0;}
+  .cob-grid div b, .periodo-resumo div b, .grupo-tab .v, .cal-item .mes, .periodo-head > b{font-family:'Manrope',sans-serif;font-weight:800;}
+  .periodo-box{border:none;box-shadow:var(--sombra);border-radius:20px;}
+  .grupo-tab{border:none;box-shadow:var(--sombra);}
+  .grupo-tab.active{background:var(--navy);}
+  .cal-item{border:none;box-shadow:var(--sombra);}
+  .cal-item.current{outline:2px solid var(--volt);background:#F5F7FF;}
+  .modal{border-radius:24px 24px 0 0;}
+  @media (min-width:640px){ .modal{border-radius:24px;} }
+  .modal-close{border:none;background:var(--paper);}
+  .field label{font-family:'Manrope',sans-serif;text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:700;color:var(--ink-60);}
+  .field input, .field select, .field textarea{border:1px solid #E4E7EC;background:#F8FAFC;border-radius:12px;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--volt);background:#fff;box-shadow:0 0 0 3px rgba(47,84,235,.15);}
+  .fab, body.tema-gestao .fab{background:var(--navy);box-shadow:0 12px 24px -10px rgba(11,27,77,.6);}
+  .fab-item{font-family:'Manrope',sans-serif;font-size:.86rem;background:var(--navy);}
+  .fab-item span.ic{background:var(--acid);color:var(--volt-deep);}
+  .toast{font-family:'Manrope',sans-serif;font-size:.86rem;letter-spacing:0;background:var(--ink);border-radius:14px;}
+  footer.appfoot{font-family:'Manrope',sans-serif;letter-spacing:0;}
+
+  /* ---------- nuvem ---------- */
+  .nuvem-status{font-size:.74rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);white-space:nowrap;}
+  .nuvem-status.salvando{background:var(--info-bg);color:var(--volt-deep);}
+  .nuvem-status.offline, .nuvem-status.erro{background:var(--warn-bg);color:var(--warn);}
+  @media (max-width:520px){ .nuvem-status{font-size:0;padding:0;width:10px;height:10px;background:var(--ok);} .nuvem-status.salvando{background:var(--volt);} .nuvem-status.offline,.nuvem-status.erro{background:#F79009;} }
+  .nuvem-tela{position:fixed;inset:0;z-index:500;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+  .nuvem-tela[hidden]{display:none;}
+  body.nuvem-travado{overflow:hidden;}
+  .nuvem-card{background:#fff;border-radius:24px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 48px -16px rgba(0,0,0,.4);}
+  .nuvem-logo{margin:0 auto 10px;border-radius:16px;}
+  .nuvem-titulo{font-weight:800;font-size:1.25rem;}
+  .nuvem-sub{color:var(--ink-60);font-size:.92rem;margin:6px 0 18px;}
+  .nuvem-form, .nuvem-opcoes{display:flex;flex-direction:column;gap:10px;text-align:left;}
+  .nuvem-form input{font:inherit;padding:13px 14px;border:1px solid #E4E7EC;background:#F8FAFC;border-radius:12px;width:100%;}
+  .nuvem-form input:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3px rgba(47,84,235,.15);}
+  .nuvem-form .btn, .nuvem-opcoes .btn{justify-content:center;padding:13px;}
+  .nuvem-erro{color:var(--danger);font-size:.85rem;font-weight:600;}
+  .nuvem-dica{background:var(--info-bg);border-radius:14px;padding:12px 14px;font-size:.86rem;color:var(--ink-60);}
+  .aviso-site-novo{background:var(--navy);color:#fff;text-align:center;padding:10px 16px;font-size:.88rem;font-weight:600;}
+  .aviso-site-novo a{color:#fff;font-weight:800;}
+  .settings-row.destaque{background:var(--info-bg);border-radius:14px;padding:14px;border-top:none;}
+
+  /* ---------- lucro ---------- */
+  .neg{color:var(--danger) !important;} .pos{color:var(--ok);}
+  .lucro-venda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .lucro-venda:empty{display:none;}
+  .lucro-venda div{background:var(--paper);border-radius:12px;padding:10px 12px;}
+  .lucro-venda span{display:block;font-size:.74rem;color:var(--ink-45);font-weight:600;}
+  .lucro-venda b{font-weight:800;}
+  .lucro-venda p{grid-column:1/-1;margin:0;font-size:.82rem;font-weight:700;}
+  .lucro-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:16px;}
+  @media (max-width:760px){ .lucro-hero{grid-template-columns:1fr;} }
+  .lh-main{background:linear-gradient(135deg,#0B1B4D 0%,#1D39C4 100%);color:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 24px -14px rgba(11,27,77,.7);}
+  .lh-main span{font-size:.86rem;opacity:.8;font-weight:600;}
+  .lh-main b{font-size:clamp(1.9rem,6vw,2.4rem);font-weight:800;letter-spacing:-.02em;}
+  .lh-main b.neg{color:#FFB4B6 !important;}
+  .lh-main small{opacity:.8;font-size:.82rem;}
+  .lh-meta{background:#fff;border-radius:22px;padding:18px 20px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:10px;}
+  .lh-meta-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .lh-meta-top span{font-weight:700;color:var(--ink-60);font-size:.86rem;}
+  .lh-edit{border:none;background:var(--info-bg);color:var(--volt-deep);font:inherit;font-weight:800;padding:6px 12px;border-radius:10px;cursor:pointer;}
+  .lh-bar{height:10px;border-radius:99px;background:var(--paper-dim);overflow:hidden;}
+  .lh-bar i{display:block;height:100%;background:linear-gradient(90deg,#12A150,#3CCB7F);border-radius:99px;}
+  .lh-meta p{margin:0;font-size:.9rem;color:var(--ink-60);}
+  .lh-meta p b{color:var(--ink);}
+  .lucro-grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .lg-item{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--sombra);display:flex;justify-content:space-between;gap:10px;align-items:center;}
+  .lg-item span{display:block;font-size:.78rem;color:var(--ink-45);}
+  .lg-val{text-align:right;} .lg-val b{font-weight:800;font-size:1.05rem;}
+  .lucro-graf{position:relative;background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:16px 12px 10px;height:180px;display:flex;align-items:flex-end;gap:6px;}
+  .lgf-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0;}
+  .lgf-bar{width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:#C7D2FE;min-height:2px;}
+  .lgf-bar.atual{background:var(--volt);}
+  .lgf-bar.neg{background:#F9B4B6;}
+  .lgf-bar.bateu{background:#3CCB7F;}
+  .lgf-col span{font-size:.68rem;color:var(--ink-45);font-weight:700;text-transform:capitalize;}
+  .lucro-meses{display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:var(--sombra);margin-top:12px;overflow:hidden;}
+  .lm-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid #EEF1F5;}
+  .lm-item:first-child{border-top:none;}
+  .lm-item b{font-weight:800;} .lm-item span{display:block;font-size:.78rem;color:var(--ink-45);}
+  .lm-val{text-align:right;flex:none;} .lm-val em{font-style:normal;font-weight:700;} .lm-val em.ok{color:var(--ok);} .lm-val em.falta{color:var(--warn);}
+  @media (max-width:520px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .card{padding:14px 14px;border-radius:18px;} .card .value{font-size:1.12rem;word-break:break-word;} .card .label{font-size:.74rem;} }
 </style>
 </head>
 <body>
@@ -577,6 +736,7 @@
       </span>
     </a>
     <div style="display:flex;align-items:center;gap:8px;">
+      <span id="nuvemStatus" class="nuvem-status" hidden></span>
       <div class="month-switch">
         <button id="monthPrev" title="Mês anterior" aria-label="Mês anterior">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"></path></svg>
@@ -597,6 +757,7 @@
     <button class="tab-btn" data-tab="clientes">Clientes</button>
     <button class="tab-btn" data-tab="produtos">Produtos</button>
     <button class="tab-btn" data-tab="vendas">Vendas</button>
+    <button class="tab-btn tab-lucro" data-tab="lucro">Lucro</button>
     <button class="tab-btn" data-tab="pagamentos">Pagamentos</button>
     <button class="tab-btn" data-tab="contas">Minhas Contas</button>
     <button class="tab-btn" data-tab="previsao">Previsão 6 Meses</button>
@@ -702,12 +863,21 @@
       </div>
     </div>
     <div class="table-wrap"><table class="table" id="vendasTable">
-      <thead><tr><th>Cliente</th><th>Produto(s)</th><th>Marca</th><th>Parcelas</th><th class="num">Valor parcela</th><th>Última parcela</th><th>Confere</th><th></th></tr></thead>
+      <thead><tr><th>Cliente</th><th>Produto(s)</th><th>Marca</th><th>Parcelas</th><th class="num">Valor parcela</th><th class="num">Lucro</th><th>Última parcela</th><th>Confere</th><th></th></tr></thead>
       <tbody></tbody>
     </table></div>
   </section>
 
   <!-- PAGAMENTOS -->
+  <!-- LUCRO -->
+  <section class="tabpanel" id="tab-lucro">
+    <div class="panel-head">
+      <div><h2>Lucro das vendas</h2><p>Quanto você ganha em cada venda, pelo desconto que a loja te dá em cada marca.</p></div>
+      <div class="head-btns"><button class="btn ghost" onclick="openMargensForm()">Margens por marca</button><button class="btn primary" onclick="baixarPlanilhaLucro()">Baixar planilha</button></div>
+    </div>
+    <div id="lucroConteudo"></div>
+  </section>
+
   <section class="tabpanel" id="tab-pagamentos">
     <div class="panel-head">
       <div>
@@ -808,7 +978,7 @@
     <div id="gpView"></div>
   </section>
 
-  <footer class="appfoot">Feito para uso pessoal · dados salvos só neste navegador · use exportar/importar para levar para outro aparelho</footer>
+  <footer class="appfoot" id="appFoot">Feito para uso pessoal · dados salvos só neste navegador · use Ajustes para levar seus dados para a nuvem</footer>
 </main>
 
 <!-- FAB -->
@@ -871,7 +1041,229 @@ function loadDB(){
   const base={ compras:[], contas:[], pagamentos:[], clientes:[], produtos: SEED_PRODUTOS.slice(), mesAtual: currentYM(), pixKey:'', diasVencimento:5 };
   return Object.assign(base, raw||{});
 }
-function saveDB(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast('Não foi possível salvar (armazenamento cheio ou bloqueado).'); } }
+function saveDB(motivo){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast('Não foi possível salvar (armazenamento cheio ou bloqueado).'); }
+  nuvemAgendar(motivo);
+}
+
+/* ===================== NUVEM (Netlify) =====================
+   No site gestao-de-compra.netlify.app os dados ficam no banco da nuvem: entra com senha,
+   cada alteração é enviada sozinha e qualquer navegador/celular vê a mesma coisa.
+   No site antigo (github.io) o app segue local, com um botão para levar os dados para a nuvem. */
+const NUVEM_SITE = 'https://gestao-de-compra.netlify.app';
+const NUVEM_HOST = /(^|--)gestao-de-compra\.netlify\.app$/.test(location.hostname) || /[?&]nuvem=1/.test(location.search);
+const NUVEM_API = NUVEM_HOST ? '' : NUVEM_SITE;
+const NV = { ativo:false, senha:'', etag:'', pendente:false, enviando:false, timer:null, ultimoEnvio:'', salvoEm:'', estado:'local', motivo:'' };
+function nvLer(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function nvGravar(k,v){ try{ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }catch(e){} }
+function nvAparelho(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Navegador'; }
+async function nvFetch(caminho, opt={}, senha){
+  const h = Object.assign({'Content-Type':'application/json'}, opt.headers||{});
+  if (senha!==null) h['X-App-Key'] = senha!==undefined ? senha : NV.senha;
+  return fetch(NUVEM_API + caminho, Object.assign({}, opt, {headers:h, cache:'no-store'}));
+}
+function nvPayload(){ const c = Object.assign({}, DB); delete c.mesAtual; return JSON.stringify(c); }
+function nvEstado(estado){
+  NV.estado = estado;
+  const el = document.getElementById('nuvemStatus'); if (!el) return;
+  const txt = {salvo:'Salvo na nuvem', salvando:'Salvando…', offline:'Sem internet · salvo no aparelho', erro:'Não salvou · tentando de novo', local:''}[estado]||'';
+  el.textContent = txt; el.className = 'nuvem-status ' + estado; el.hidden = !txt;
+}
+function nuvemAgendar(motivo){
+  if (!NV.ativo) return;
+  if (motivo) NV.motivo = motivo;
+  NV.pendente = true; nvEstado('salvando');
+  clearTimeout(NV.timer); NV.timer = setTimeout(nuvemEnviar, 700);
+}
+async function nuvemEnviar(){
+  if (!NV.ativo || NV.enviando) return;
+  const corpo = nvPayload();
+  if (corpo === NV.ultimoEnvio && !NV.motivo){ NV.pendente=false; nvEstado('salvo'); return; }
+  NV.enviando = true;
+  const motivo = NV.motivo; NV.motivo = '';
+  try{
+    const r = await nvFetch('/api/dados', {method:'PUT', headers: {'If-Match': NV.etag || 'novo'},
+      body: `{"dados":${corpo},"aparelho":${JSON.stringify(nvAparelho())},"motivo":${JSON.stringify(motivo||'')}}`});
+    if (r.status===401){ NV.enviando=false; nvSair('Sua senha mudou ou expirou. Entre de novo.'); return; }
+    if (r.status===409){
+      const j = await r.json().catch(()=>({}));
+      NV.etag = r.headers.get('ETag')||'';
+      if (j.dados){ nvAplicarRemoto(j.dados); toast('Os dados foram alterados em outro aparelho. Carreguei a versão mais nova — confira e refaça a última alteração, se precisar.'); }
+      NV.pendente=false; NV.ultimoEnvio = nvPayload(); nvEstado('salvo');
+    } else if (r.ok){
+      NV.etag = r.headers.get('ETag')||NV.etag; NV.ultimoEnvio = corpo;
+      const j = await r.json().catch(()=>({})); NV.salvoEm = j.salvoEm||new Date().toISOString();
+      if (nvPayload()===corpo){ NV.pendente=false; nvEstado('salvo'); } else { NV.enviando=false; return nuvemEnviar(); }
+    } else { throw new Error('HTTP '+r.status); }
+  }catch(e){
+    if (motivo) NV.motivo = motivo;
+    nvEstado(navigator.onLine===false ? 'offline' : 'erro');
+    clearTimeout(NV.timer); NV.timer = setTimeout(nuvemEnviar, 15000);
+  }
+  NV.enviando = false;
+}
+function nvBase(){ return { compras:[], contas:[], pagamentos:[], clientes:[], produtos: SEED_PRODUTOS.slice(), mesAtual: currentYM(), pixKey:'', diasVencimento:5 }; }
+function nvAplicarRemoto(dados){
+  const mes = DB.mesAtual;
+  DB = Object.assign(nvBase(), dados, {mesAtual: mes || currentYM()});
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+  renderAll();
+}
+async function nuvemCarregar(){
+  const r = await nvFetch('/api/dados');
+  if (r.status===401) return 'senha';
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  const j = await r.json();
+  NV.etag = r.headers.get('ETag')||'';
+  if (!j.dados) return 'vazio';
+  NV.salvoEm = (j.meta||{}).salvoEm||'';
+  nvAplicarRemoto(j.dados); NV.ultimoEnvio = nvPayload();
+  return 'ok';
+}
+async function nuvemAtualizarSeMudou(){
+  if (!NV.ativo || NV.pendente || NV.enviando || document.getElementById('modalOverlay').classList.contains('open')) return;
+  try{
+    const r = await nvFetch('/api/dados'); if (!r.ok) return;
+    const et = r.headers.get('ETag')||'';
+    if (et && et!==NV.etag){ const j = await r.json(); NV.etag = et; if (j.dados){ nvAplicarRemoto(j.dados); NV.ultimoEnvio = nvPayload(); toast('Atualizei com o que foi salvo em outro aparelho.'); } }
+    nvEstado('salvo');
+  }catch(e){ nvEstado('offline'); }
+}
+function nvTela(html){
+  let t = document.getElementById('nuvemTela');
+  if (!t){ t = document.createElement('div'); t.id='nuvemTela'; t.className='nuvem-tela'; document.body.appendChild(t); }
+  t.innerHTML = `<div class="nuvem-card"><img src="assets/logo-96.png" width="64" height="64" alt="" class="nuvem-logo"><div class="nuvem-titulo">Gestão de Compra</div>${html}</div>`;
+  t.hidden = false; document.body.classList.add('nuvem-travado');
+  const inp = t.querySelector('input'); if (inp) setTimeout(()=>inp.focus(), 50);
+}
+function nvFecharTela(){ const t=document.getElementById('nuvemTela'); if (t) t.hidden = true; document.body.classList.remove('nuvem-travado'); }
+function nvSair(msg){ NV.ativo=false; NV.senha=''; nvGravar('dgrNuvemSenha',''); nvTelaEntrar(msg); }
+function nvTelaEntrar(msg){
+  nvTela(`<p class="nuvem-sub">Digite sua senha para abrir seus dados.</p>
+    <form id="nvForm" class="nuvem-form"><input type="password" id="nvSenha" autocomplete="current-password" placeholder="Senha" required>
+    ${msg?`<div class="nuvem-erro">${esc(msg)}</div>`:''}<button class="btn primary" type="submit">Entrar</button></form>`);
+  document.getElementById('nvForm').addEventListener('submit', async e=>{
+    e.preventDefault(); const senha = document.getElementById('nvSenha').value; nvEntrar(senha);
+  });
+}
+function nvTelaCriar(msg){
+  nvTela(`<p class="nuvem-sub">Primeiro acesso: crie a senha que vai proteger seus dados. Use em todos os aparelhos.</p>
+    <form id="nvForm" class="nuvem-form"><input type="password" id="nvSenha" autocomplete="new-password" placeholder="Nova senha (mín. 6)" minlength="6" required>
+    <input type="password" id="nvSenha2" autocomplete="new-password" placeholder="Repita a senha" required>
+    ${msg?`<div class="nuvem-erro">${esc(msg)}</div>`:''}<button class="btn primary" type="submit">Criar senha e entrar</button></form>`);
+  document.getElementById('nvForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const a = document.getElementById('nvSenha').value, b = document.getElementById('nvSenha2').value;
+    if (a!==b) return nvTelaCriar('As duas senhas não são iguais.');
+    const r = await nvFetch('/api/setup', {method:'POST', body: JSON.stringify({senha:a})}, null).catch(()=>null);
+    if (!r) return nvTelaCriar('Sem conexão. Tente de novo.');
+    if (!r.ok){ const j = await r.json().catch(()=>({})); if (r.status===409) return nvTelaEntrar('A senha já existe. Entre com ela.'); return nvTelaCriar(j.erro||'Não deu para criar a senha.'); }
+    nvEntrar(a);
+  });
+}
+function nvTelaVazio(){
+  nvTela(`<p class="nuvem-sub">Sua nuvem ainda está vazia. Como você quer começar?</p>
+    <div class="nuvem-opcoes">
+      <div class="nuvem-dica"><b>Do computador onde você usa o app hoje:</b> abra o site antigo, toque em <b>Ajustes</b> (⚙) e em <b>Levar meus dados para a nuvem</b>. Depois volte aqui e toque em “Já enviei”.</div>
+      <button class="btn primary" id="nvJaEnviei">Já enviei</button>
+      <button class="btn ghost" id="nvImportar">Importar arquivo de backup (.json)</button>
+      <input type="file" id="nvArquivo" accept=".json,application/json,text/plain" hidden>
+      <button class="btn ghost" id="nvZero">Começar do zero</button>
+    </div>`);
+  document.getElementById('nvJaEnviei').onclick = ()=>nvEntrar(NV.senha);
+  document.getElementById('nvImportar').onclick = ()=>document.getElementById('nvArquivo').click();
+  document.getElementById('nvArquivo').onchange = e=>{
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{ try{ const d = JSON.parse(rd.result); if (!d || !Array.isArray(d.clientes)) throw 0;
+      DB = Object.assign(nvBase(), d); NV.ativo = true; saveDB('importação do backup'); renderAll(); nvFecharTela(); toast('Backup importado e salvo na nuvem.'); }
+      catch(err){ toast('Esse arquivo não parece um backup do app.'); } };
+    rd.readAsText(f);
+  };
+  document.getElementById('nvZero').onclick = ()=>{ if (!confirm('Começar com o app vazio?')) return; DB = nvBase(); NV.ativo = true; saveDB('início do zero'); renderAll(); nvFecharTela(); };
+}
+async function nvEntrar(senha){
+  NV.senha = senha;
+  nvTela('<p class="nuvem-sub">Abrindo seus dados…</p>');
+  let res;
+  try{ res = await nuvemCarregar(); }
+  catch(e){
+    if (nvLer('dgrNuvemSenha') && nvLer(STORE_KEY)){ NV.ativo = true; nvFecharTela(); nvEstado('offline'); toast('Sem internet: mostrando a última cópia deste aparelho.'); return; }
+    return nvTelaEntrar('Sem conexão com a nuvem. Confira a internet e tente de novo.');
+  }
+  if (res==='senha'){ NV.senha=''; nvGravar('dgrNuvemSenha',''); return nvTelaEntrar('Senha incorreta.'); }
+  nvGravar('dgrNuvemSenha', senha);
+  if (res==='vazio') return nvTelaVazio();
+  NV.ativo = true; nvFecharTela(); nvEstado('salvo');
+}
+async function nuvemIniciar(){
+  if (!NUVEM_HOST){ if (nvLer('dgrNuvemEnviado')) mostrarAvisoSiteNovo(); return; }
+  const ft = document.getElementById('appFoot'); if (ft) ft.textContent = 'Feito para uso pessoal · dados protegidos por senha e salvos na nuvem';
+  const salva = nvLer('dgrNuvemSenha');
+  if (salva) return nvEntrar(salva);
+  nvTela('<p class="nuvem-sub">Conectando…</p>');
+  try{
+    const r = await nvFetch('/api/status', {}, null); const st = await r.json();
+    if (!st.configurado) return nvTelaCriar();
+    nvTelaEntrar();
+  }catch(e){ nvTelaEntrar('Sem conexão com a nuvem. Confira a internet e tente de novo.'); }
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') nuvemAtualizarSeMudou(); });
+window.addEventListener('online', ()=>{ if (NV.ativo && NV.pendente) nuvemEnviar(); });
+window.addEventListener('beforeunload', e=>{ if (NV.ativo && NV.pendente){ nuvemEnviar(); e.preventDefault(); e.returnValue=''; } });
+
+function mostrarAvisoSiteNovo(){
+  const d = document.createElement('div'); d.className='aviso-site-novo';
+  d.innerHTML = `Seus dados agora ficam no novo site. <a href="${NUVEM_SITE}">Abrir ${NUVEM_SITE.replace('https://','')}</a>`;
+  document.body.insertBefore(d, document.body.firstChild);
+}
+/* Site antigo → nuvem: envia os dados deste navegador para gestao-de-compra.netlify.app */
+window.levarParaNuvem = async function(){
+  const senha = prompt('Senha da nuvem (a mesma que você usa no novo site).\nSe ainda não criou, digite a senha que quer usar — ela será criada agora (mínimo 6 caracteres):');
+  if (!senha) return;
+  try{
+    const st = await (await nvFetch('/api/status', {}, null)).json();
+    if (!st.configurado){
+      const r = await nvFetch('/api/setup', {method:'POST', body: JSON.stringify({senha})}, null);
+      if (!r.ok){ const j = await r.json().catch(()=>({})); return alert(j.erro||'Não deu para criar a senha.'); }
+    }
+    const g = await nvFetch('/api/dados', {}, senha);
+    if (g.status===401) return alert('Senha incorreta.');
+    const atual = await g.json();
+    const resumo = `${DB.clientes.length} clientes, ${DB.compras.length} vendas, ${DB.pagamentos.length} pagamentos, ${(DB.contas||[]).length} contas e ${(DB.parcelamentos||[]).length} itens da Gestão de Parcelas`;
+    if (atual.dados){
+      const quando = atual.meta && atual.meta.salvoEm ? new Date(atual.meta.salvoEm).toLocaleString('pt-BR') : 'antes';
+      if (!confirm(`A nuvem já tem dados (salvos em ${quando}). Substituir pelos deste navegador?\n\nVai enviar: ${resumo}.\n\nA versão que está na nuvem fica guardada no histórico.`)) return;
+    } else if (!confirm(`Enviar os dados deste navegador para a nuvem?\n\n${resumo}.`)) return;
+    const c = Object.assign({}, DB); delete c.mesAtual;
+    const p = await nvFetch('/api/dados', {method:'PUT', headers:{'If-Match':'*'}, body: `{"dados":${JSON.stringify(c)},"aparelho":${JSON.stringify(nvAparelho()+' (site antigo)')},"motivo":"importação do site antigo"}`}, senha);
+    if (!p.ok) return alert('Não deu para enviar (erro '+p.status+'). Tente de novo.');
+    nvGravar('dgrNuvemEnviado', new Date().toISOString());
+    closeModal();
+    if (confirm('Pronto! Seus dados estão na nuvem.\n\nAbrir o novo site agora?')) location.href = NUVEM_SITE;
+  }catch(e){ alert('Sem conexão com a nuvem. Confira a internet e tente de novo.'); }
+};
+
+/* Histórico de cópias na nuvem */
+window.abrirHistoricoNuvem = async function(){
+  openModal(`<div class="modal-head"><h3>Cópias na nuvem</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div id="nvHist" class="hint">Carregando…</div>`);
+  try{
+    const j = await (await nvFetch('/api/historico')).json();
+    const itens = j.itens||[];
+    document.getElementById('nvHist').innerHTML = itens.length ? `<p class="hint" style="margin:0 0 10px">O app guarda a última versão de cada dia. Restaurar substitui os dados atuais (a versão atual também fica guardada).</p>
+      <div class="settings-list">${itens.map(it=>`<div class="settings-row"><div class="txt"><b>${/^\d{4}-\d\d-\d\d$/.test(it.chave)?fmtDateISO(it.chave):(it.motivo?esc(it.motivo):'Cópia')}</b><span>${it.salvoEm?new Date(it.salvoEm).toLocaleString('pt-BR'):''}${it.aparelho?' · '+esc(it.aparelho):''}</span></div>
+      <button class="btn ghost sm" data-chave="${esc(it.chave)}" onclick="restaurarHistoricoNuvem(this.dataset.chave)">Restaurar</button></div>`).join('')}</div>` : 'Ainda não há cópias.';
+  }catch(e){ document.getElementById('nvHist').textContent = 'Não consegui abrir o histórico agora.'; }
+};
+window.restaurarHistoricoNuvem = async function(chave){
+  if (!confirm('Restaurar esta cópia? Os dados atuais serão substituídos (e ficam guardados no histórico).')) return;
+  try{
+    const j = await (await nvFetch('/api/historico/'+encodeURIComponent(chave))).json();
+    if (!j.dados) throw 0;
+    const mes = DB.mesAtual; DB = Object.assign(nvBase(), j.dados, {mesAtual:mes}); saveDB('restauração do histórico'); closeModal(); renderAll(); toast('Cópia restaurada.');
+  }catch(e){ toast('Não consegui restaurar essa cópia.'); }
+};
+window.sairDaNuvem = function(){ if (!confirm('Sair neste aparelho? Para entrar de novo, vai precisar da senha.')) return; nvGravar(STORE_KEY,''); closeModal(); nvSair(); };
 
 function getCliente(id){ return DB.clientes.find(c=>c.id===id); }
 function nomeCliente(id){ const c=getCliente(id); return c? c.nome : '(cliente removido)'; }
@@ -881,7 +1273,23 @@ function clienteOptions(selectedId){
 }
 
 function getProduto(id){ return DB.produtos.find(p=>p.id===id); }
-const MARCAS = ['Boticário','Natura','Eudora','Avon','Outra'];
+const MARCAS = ['Boticário','Natura','Eudora','Avon','Outra'];          // catálogo de produtos (as 4 primeiras)
+const MARCAS_VENDA = ['Boticário','Eudora','Quem Disse, Berenice?','O.U.I','Natura','Avon','Avon Casa','Outra'];
+/* % de desconto da loja sobre o preço da revista = lucro de cada marca */
+const MARGEM_PADRAO = {'Boticário':15,'Eudora':30,'Quem Disse, Berenice?':15,'O.U.I':15,'Natura':30,'Avon':20,'Avon Casa':15,'Outra':0};
+const GRUPO_MARCA = {'Boticário':'Grupo Boticário','Eudora':'Grupo Boticário','Quem Disse, Berenice?':'Grupo Boticário','O.U.I':'Grupo Boticário','Natura':'Natura','Avon':'Avon','Avon Casa':'Avon','Outra':'Outras'};
+function margemMarca(marca){ const m = (DB.margens||{})[marca]; return m!=null && m!=='' ? Number(m) : (MARGEM_PADRAO[marca]!=null ? MARGEM_PADRAO[marca] : 0); }
+function margemCompra(c){ return c.margem!=null && c.margem!=='' ? Number(c.margem) : margemMarca(c.marca||'Outra'); }
+/* revista = preço cheio; custo = o que a loja cobra (revista − desconto da marca); lucro = o que a cliente paga − custo */
+function lucroCompra(c){
+  const receita = round2(Number(c.total)||0);
+  const revista = round2(c.valorCheio!=null && c.valorCheio!=='' && Number(c.valorCheio)>0 ? Number(c.valorCheio) : receita);
+  const pct = margemCompra(c);
+  const custo = round2(revista * (1 - pct/100));
+  const lucro = round2(receita - custo);
+  return {receita, revista, custo, lucro, pct, pctReal: receita>0 ? lucro/receita*100 : 0};
+}
+function mesDaVenda(c){ return (c.dataCompra||'').slice(0,7) || c.mesPrimeira || ''; }
 function produtosPorMarca(marca){
   return DB.produtos.filter(p=>p.marca===marca).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
@@ -1112,7 +1520,7 @@ function importarPlanilha(wb){
     novo.compras.push({
       id: uid(), clienteId,
       produto: String(cell(r,'Produto(s)','Produto')).trim(),
-      marca: MARCAS.slice(0,4).includes(marcaRaw) ? marcaRaw : (marcaRaw||'Boticário'),
+      marca: MARCAS_VENDA.includes(marcaRaw) ? marcaRaw : (marcaRaw||'Boticário'),
       apelido: String(cell(r,'Descrição para a cliente','Nome Curto')).trim(),
       dataCompra: parseISODateCell(cell(r,'Data da Compra')),
       total: round2(parseFloat(cell(r,'Total da Compra'))|| (valorParcela*parcelas)),
@@ -1416,14 +1824,16 @@ function openVendaForm(id){
       </div>
       <div class="field"><label>Marca</label>
         <select name="marca">
-          ${['Boticário','Natura','Eudora','Avon','Outra'].map(m=>`<option ${m===v.marca?'selected':''}>${m}</option>`).join('')}
+          ${MARCAS_VENDA.concat(MARCAS_VENDA.includes(v.marca)?[]:[v.marca]).map(m=>`<option ${m===v.marca?'selected':''}>${esc(m)}</option>`).join('')}
         </select>
       </div>
+      <div class="field"><label>Desconto da loja / margem (%)</label><input type="number" step="0.1" min="0" max="100" name="margem" value="${margemCompra(v)}"><span class="hint">Vem da marca; mude só se esta venda tiver outro desconto</span></div>
       <div class="field"><label>Data da compra</label><input type="date" name="dataCompra" value="${v.dataCompra}"></div>
       <div class="field"><label>Valor dos produtos (R$)*</label><input required type="number" step="0.01" min="0" name="valorCheio" value="${v.valorCheio!=null?v.valorCheio:v.total}"><span class="hint">Preço cheio, antes de descontos</span></div>
       <div class="field"><label>Cashback (R$)</label><input type="number" step="0.01" min="0" name="cashback" value="${v.cashback||''}" placeholder="0,00"><span class="hint">Abatido do total</span></div>
       <label class="field desc-aniv span2"><span><input type="checkbox" name="aniversario" ${v.descontoAniversario?'checked':''}> <b>Aniversariante: 5% de desconto</b></span><span class="hint">Aplicado no valor dos produtos, antes do cashback</span></label>
       <div class="field span2 total-cobrar"><span>Total a cobrar</span><b id="vendaTotalFinal">—</b><input type="hidden" name="total" value="${v.total}"></div>
+      <div class="span2 lucro-venda" id="vendaLucro"></div>
       <div class="field"><label>Nº de parcelas*</label><input required type="number" min="1" step="1" name="parcelas" value="${v.parcelas}"></div>
       <div class="field">
         <label>Valor da parcela (R$)*</label>
@@ -1510,6 +1920,17 @@ function openVendaForm(id){
     if (recalcParcela){ const n = Math.max(1, parseInt(form.parcelas.value)||1); form.valorParcela.value = round2(total/n); }
   }
   ['valorCheio','cashback','parcelas'].forEach(n=>form[n].addEventListener('input', ()=>{ recalcTotal(true); updatePreview(); }));
+  function atualizarLucroVenda(){
+    const L = lucroCompra({total: parseFloat(form.total.value)||0, valorCheio: parseFloat(form.valorCheio.value)||0, margem: parseFloat(form.margem.value), marca: form.marca.value});
+    const box = document.getElementById('vendaLucro'); if (!box) return;
+    box.innerHTML = L.receita>0 ? `<div><span>Custo na loja</span><b>${brl(L.custo)}</b></div><div><span>Seu lucro</span><b class="${L.lucro<0?'neg':'pos'}">${brl(L.lucro)}</b></div><div><span>Margem real</span><b class="${L.lucro<0?'neg':''}">${L.pctReal.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b></div>${L.lucro<0?'<p class="neg">Com esse desconto/cashback a venda dá prejuízo.</p>':''}` : '';
+  }
+  let margemMexida = false;
+  form.margem.addEventListener('input', ()=>{ margemMexida = true; atualizarLucroVenda(); });
+  form.marca.addEventListener('change', ()=>{ if (!margemMexida) form.margem.value = margemMarca(form.marca.value); atualizarLucroVenda(); });
+  ['valorCheio','cashback','aniversario'].forEach(n=>form[n].addEventListener('input', ()=>setTimeout(atualizarLucroVenda)));
+  form.aniversario.addEventListener('change', ()=>setTimeout(atualizarLucroVenda));
+  setTimeout(atualizarLucroVenda);
   form.aniversario.addEventListener('change', ()=>{ recalcTotal(true); updatePreview(); });
   form.mesPrimeira.addEventListener('input', ()=>{ mexeuMes = true; });
   if (form.pagas) form.pagas.addEventListener('input', ()=>{
@@ -1564,6 +1985,8 @@ function openVendaForm(id){
       cashback: round2(parseFloat(f.get('cashback'))||0),
       descontoAniversario: !!f.get('aniversario')
     };
+    const mg = parseFloat(f.get('margem'));
+    if (!isNaN(mg) && mg!==margemMarca(data.marca)) data.margem = mg; else if (id) delete v.margem;
     if (id){ Object.assign(v, data); } else {
       DB.compras.push(Object.assign({id:uid()}, data));
       const pagas = Math.min(data.parcelas, Math.max(0, parseInt(f.get('pagas'))||0));
@@ -1585,7 +2008,7 @@ function renderVendas(){
   const rows = DB.compras.filter(c=>nomeCliente(c.clienteId).toLowerCase().includes(busca))
     .sort((a,b)=> (b.mesPrimeira||'').localeCompare(a.mesPrimeira||''));
   if(!rows.length){
-    tbody.innerHTML = `<tr><td colspan="8" class="empty-row">Nenhuma venda cadastrada ainda. Clique em "+ Nova venda".</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-row">Nenhuma venda cadastrada ainda. Clique em "+ Nova venda".</td></tr>`;
     return;
   }
   tbody.innerHTML = rows.map(c=>{
@@ -1597,6 +2020,7 @@ function renderVendas(){
       <td data-label="Marca">${esc(c.marca)}</td>
       <td data-label="Parcelas">${c.parcelas}x de ${brl(c.valorParcela)}</td>
       <td data-label="Valor parcela" class="num">${brl(c.valorParcela)}</td>
+      <td data-label="Lucro" class="num ${lucroCompra(c).lucro<0?'neg':'pos'}"><span>${brl(lucroCompra(c).lucro)} <small class="hint">· ${margemCompra(c)}%</small></span></td>
       <td data-label="Última parcela">${monthLabelShort(ultimaParcelaMes(c))}</td>
       <td data-label="Confere">${ok?'<span class="badge ok">OK</span>':'<span class="badge danger">conferir</span>'}</td>
       <td class="actions"><button class="btn sm ghost" onclick="openVendaForm('${c.id}')">Editar</button></td>
@@ -1604,6 +2028,120 @@ function renderVendas(){
   }).join('');
 }
 document.getElementById('buscaVendas').addEventListener('input', renderVendas);
+
+/* ===================== LUCRO ===================== */
+function lucroDoMes(ym){
+  const vendas = DB.compras.filter(c=>mesDaVenda(c)===ym);
+  const t = {ym, vendas, qtd:vendas.length, receita:0, custo:0, lucro:0, revista:0, porGrupo:{}, porMarca:{}, prejuizo:[]};
+  vendas.forEach(c=>{
+    const L = lucroCompra(c);
+    t.receita+=L.receita; t.custo+=L.custo; t.lucro+=L.lucro; t.revista+=L.revista;
+    const g = GRUPO_MARCA[c.marca]||'Outras', m = c.marca||'Outra';
+    [[t.porGrupo,g],[t.porMarca,m]].forEach(([o,k])=>{ o[k] = o[k]||{receita:0,lucro:0,qtd:0}; o[k].receita+=L.receita; o[k].lucro+=L.lucro; o[k].qtd++; });
+    if (L.lucro<0) t.prejuizo.push({c, L});
+  });
+  ['receita','custo','lucro','revista'].forEach(k=>t[k]=round2(t[k]));
+  t.margem = t.receita>0 ? t.lucro/t.receita : 0;
+  return t;
+}
+function metaLucro(ym){ const m=(DB.metaLucroMes||{})[ym]; return m!=null ? Number(m)||0 : (Number(DB.metaLucro)||0); }
+function margemReferencia(ym){
+  // margem média dos últimos 3 meses com venda (ou a do mês, ou a média das margens padrão)
+  let rec=0, luc=0;
+  for (let i=0;i<4;i++){ const t = lucroDoMes(ymAdd(ym,-i)); rec+=t.receita; luc+=t.lucro; }
+  return rec>0 && luc>0 ? luc/rec : 0.2;
+}
+function renderLucro(){
+  const box = document.getElementById('lucroConteudo'); if (!box) return;
+  const ym = DB.mesAtual, T = lucroDoMes(ym), meta = metaLucro(ym), mref = T.receita>0 && T.lucro>0 ? T.margem : margemReferencia(ym);
+  const falta = round2(Math.max(0, meta - T.lucro)), vender = mref>0 ? round2(falta / mref) : 0;
+  const prog = meta>0 ? Math.min(100, Math.max(0, T.lucro/meta*100)) : 0;
+  const pctTxt = v => (v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  // dinheiro do mês (cobranças) e o que está parado
+  let recebido=0, aberto=0, atrasado=0;
+  clientesComMovimento(ym).forEach(id=>{ const cob = cobrancaCliente(id, ym); recebido+=cob.pagoMes; aberto+=Math.max(0,cob.totalAberto); atrasado+=Math.max(0,cob.saldoAnterior); });
+  recebido = round2(recebido); aberto = round2(aberto); atrasado = round2(atrasado);
+  const lucroRecebido = round2(recebido * margemReferencia(ym));
+  const grupos = Object.entries(T.porGrupo).sort((a,b)=>b[1].receita-a[1].receita);
+  const meses = Array.from({length:12},(_,i)=>lucroDoMes(ymAdd(ym,-11+i)));
+  const maxLucro = Math.max(1, ...meses.map(m=>Math.abs(m.lucro)), meta);
+  box.innerHTML = `
+    <div class="lucro-hero">
+      <div class="lh-main">
+        <span>Lucro das vendas de ${esc(monthLabel(ym))}</span>
+        <b class="${T.lucro<0?'neg':''}">${brl(T.lucro)}</b>
+        <small>${T.qtd} venda(s) · vendido ${brl(T.receita)} · margem ${pctTxt(T.margem)}</small>
+      </div>
+      <div class="lh-meta">
+        <div class="lh-meta-top"><span>Meta de ganho do mês</span><button class="lh-edit" onclick="editarMetaLucro()">${meta>0?brl(meta):'Definir meta'}</button></div>
+        ${meta>0?`<div class="lh-bar"><i style="width:${prog}%"></i></div>
+        <p>${falta>0?`Faltam <b>${brl(falta)}</b> de lucro. Para chegar lá, venda mais <b>${brl(vender)}</b> este mês (margem de ${pctTxt(mref)}).`:`<b>Meta batida!</b> Você passou ${brl(round2(T.lucro-meta))} da meta.`}</p>`
+        :`<p>Defina quanto quer ganhar por mês e o app mostra quanto precisa vender.</p>`}
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="label">Vendido no mês</div><div class="value">${brl(T.receita)}</div></div>
+      <div class="card"><div class="label">Custo na loja</div><div class="value">${brl(T.custo)}</div></div>
+      <div class="card ok"><div class="label">Recebido das clientes no mês</div><div class="value">${brl(recebido)}</div><div class="hint">~${brl(lucroRecebido)} disso é lucro</div></div>
+      <div class="card ${atrasado>0?'danger':''}"><div class="label">Parado com clientes (meses anteriores)</div><div class="value">${brl(atrasado)}</div><div class="hint">dinheiro que ainda não voltou</div></div>
+    </div>
+    ${T.prejuizo.length?`<div class="section-title">Vendas com prejuízo</div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Cliente</th><th>Venda</th><th>Marca</th><th class="num">Cobrado</th><th class="num">Custo</th><th class="num">Prejuízo</th><th></th></tr></thead><tbody>
+      ${T.prejuizo.map(({c,L})=>`<tr><td data-label="Cliente"><b>${esc(nomeCliente(c.clienteId))}</b></td><td data-label="Venda">${esc(c.apelido||c.produto||'—')}</td><td data-label="Marca">${esc(c.marca)}</td><td data-label="Cobrado" class="num">${brl(L.receita)}</td><td data-label="Custo" class="num">${brl(L.custo)}</td><td data-label="Prejuízo" class="num neg">${brl(L.lucro)}</td><td class="actions"><button class="btn sm ghost" onclick="openVendaForm('${c.id}')">Ver</button></td></tr>`).join('')}
+      </tbody></table></div>`:''}
+    <div class="section-title">Por marca em ${esc(monthLabelShort(ym))}</div>
+    ${grupos.length?`<div class="lucro-grupos">${grupos.map(([g,v])=>`<div class="lg-item"><div><b>${esc(g)}</b><span>${v.qtd} venda(s) · ${brl(v.receita)}</span></div><div class="lg-val"><b class="${v.lucro<0?'neg':'pos'}">${brl(round2(v.lucro))}</b><span>${v.receita>0?pctTxt(v.lucro/v.receita):'—'}</span></div></div>`).join('')}</div>`
+      :`<div class="card" style="text-align:center;color:var(--ink-45)">Nenhuma venda com data em ${esc(monthLabel(ym))}.</div>`}
+    <div class="section-title">Últimos 12 meses</div>
+    <div class="lucro-graf">${meses.map(m=>`<div class="lgf-col" title="${esc(monthLabel(m.ym))}: lucro ${brl(m.lucro)}"><div class="lgf-bar ${m.lucro<0?'neg':''} ${m.ym===ym?'atual':''} ${metaLucro(m.ym)>0&&m.lucro>=metaLucro(m.ym)?'bateu':''}" style="height:${Math.round(Math.abs(m.lucro)/maxLucro*100)}%"></div><span>${esc(monthLabelShort(m.ym).slice(0,3))}</span></div>`).join('')}
+</div>
+    <div class="lucro-meses">${meses.slice().reverse().filter(m=>m.qtd>0||m.ym===ym).map(m=>{ const mt = metaLucro(m.ym); return `<div class="lm-item"><div><b>${esc(monthLabel(m.ym))}</b><span>${m.qtd} venda(s) · vendido ${brl(m.receita)} · custo ${brl(m.custo)}</span></div><div class="lm-val"><b class="${m.lucro<0?'neg':'pos'}">${brl(m.lucro)}</b><span>${m.receita>0?pctTxt(m.margem):'—'}${mt>0?(m.lucro>=mt?' · <em class="ok">meta batida</em>':` · <em class="falta">faltou ${brl(round2(mt-m.lucro))}</em>`):''}</span></div></div>`; }).join('')}</div>
+    <p class="hint" style="margin-top:12px">Lucro = o que a cliente paga − o custo na loja (preço da revista menos o desconto da marca). Descontos de aniversário e cashback saem do seu lucro. As vendas entram no mês da data da compra.</p>`;
+}
+window.editarMetaLucro = function(){
+  const ym = DB.mesAtual, atual = metaLucro(ym);
+  const v = prompt(`Quanto você quer ganhar de lucro por mês com as vendas (R$)?\nVale para ${monthLabel(ym)} em diante.`, atual?String(atual).replace('.',','):'');
+  if (v===null) return;
+  const n = round2(parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0);
+  DB.metaLucroMes = DB.metaLucroMes||{};
+  Object.keys(DB.metaLucroMes).forEach(k=>{ if (k>=ym) delete DB.metaLucroMes[k]; });
+  // meses anteriores guardam a meta que valia na época
+  for (let i=1;i<=12;i++){ const k=ymAdd(ym,-i); if (DB.metaLucroMes[k]==null) DB.metaLucroMes[k]=Number(DB.metaLucro)||0; }
+  DB.metaLucro = n; saveDB(); renderLucro(); toast(n?`Meta de ${brl(n)} por mês salva.`:'Meta removida.');
+};
+window.openMargensForm = function(){
+  openModal(`<div class="modal-head"><h3>Margem por marca</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <p class="hint" style="margin:0 0 12px">Desconto que a loja te dá sobre o preço da revista. É o seu lucro em cada venda.</p>
+    <form id="formMargens" class="form-grid">${MARCAS_VENDA.map(m=>`<div class="field"><label>${esc(m)} <span class="hint">· ${esc(GRUPO_MARCA[m])}</span></label><input type="number" step="0.1" min="0" max="100" name="${esc(m)}" value="${margemMarca(m)}"></div>`).join('')}
+    <div class="form-actions" style="grid-column:1/-1"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn primary">Salvar</button></div></form>`);
+  document.getElementById('formMargens').addEventListener('submit', e=>{
+    e.preventDefault(); const f = new FormData(e.target); DB.margens = {};
+    MARCAS_VENDA.forEach(m=>{ const v = parseFloat(f.get(m)); if (!isNaN(v) && v!==MARGEM_PADRAO[m]) DB.margens[m]=v; });
+    saveDB(); closeModal(); renderAll(); toast('Margens salvas.');
+  });
+};
+window.baixarPlanilhaLucro = function(){
+  const ym = DB.mesAtual;
+  const l1 = [['Mês','Vendas','Vendido (R$)','Custo na loja (R$)','Lucro (R$)','Margem','Meta (R$)','Diferença da meta (R$)']];
+  for (let i=11;i>=0;i--){ const m = lucroDoMes(ymAdd(ym,-i)), mt = metaLucro(m.ym); l1.push([monthLabel(m.ym), m.qtd, m.receita, m.custo, m.lucro, m.receita>0?round2(m.margem*100)/100:0, mt||'', mt?round2(m.lucro-mt):'']); }
+  const l2 = [['Data da compra','Mês','Cliente','Venda','Marca','Grupo','Preço revista (R$)','Aniversário 5%','Cashback (R$)','Cobrado (R$)','Margem da loja','Custo (R$)','Lucro (R$)','Margem real','Parcelas']];
+  DB.compras.slice().sort((a,b)=>(mesDaVenda(b)+(b.dataCompra||'')).localeCompare(mesDaVenda(a)+(a.dataCompra||''))).forEach(c=>{
+    const L = lucroCompra(c);
+    l2.push([c.dataCompra?c.dataCompra.split('-').reverse().join('/'):'', mesDaVenda(c)?monthLabel(mesDaVenda(c)):'', nomeCliente(c.clienteId), c.apelido||c.produto||'', c.marca||'', GRUPO_MARCA[c.marca]||'Outras', L.revista, c.descontoAniversario?'Sim':'', Number(c.cashback)||0, L.receita, L.pct/100, L.custo, L.lucro, L.receita>0?round2(L.pctReal)/100:0, `${c.parcelas}x de ${brl(c.valorParcela)}`]);
+  });
+  const l3 = [['Marca','Grupo','Margem (desconto da loja)']].concat(MARCAS_VENDA.map(m=>[m, GRUPO_MARCA[m], margemMarca(m)/100]));
+  const pct = (ws, cols, n) => { for (let r=1;r<n;r++) cols.forEach(c=>{ const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell && typeof cell.v==='number') cell.z='0.0%'; }); };
+  const money = (ws, cols, n) => { for (let r=1;r<n;r++) cols.forEach(c=>{ const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell && typeof cell.v==='number') cell.z='"R$" #,##0.00'; }); };
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet(l1); ws1['!cols']=[{wch:18},{wch:8},{wch:14},{wch:16},{wch:12},{wch:9},{wch:12},{wch:18}]; money(ws1,[2,3,4,6,7],l1.length); pct(ws1,[5],l1.length);
+  const ws2 = XLSX.utils.aoa_to_sheet(l2); ws2['!cols']=[{wch:12},{wch:16},{wch:20},{wch:34},{wch:14},{wch:16},{wch:12},{wch:10},{wch:10},{wch:12},{wch:10},{wch:12},{wch:12},{wch:10},{wch:16}]; money(ws2,[6,8,9,11,12],l2.length); pct(ws2,[10,13],l2.length);
+  const ws3 = XLSX.utils.aoa_to_sheet(l3); ws3['!cols']=[{wch:22},{wch:18},{wch:12}]; pct(ws3,[2],l3.length);
+  XLSX.utils.book_append_sheet(wb, ws1, 'Lucro por mês');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Vendas e lucro');
+  XLSX.utils.book_append_sheet(wb, ws3, 'Margens');
+  XLSX.writeFile(wb, `lucro-vendas-${ym}.xlsx`);
+  toast('Planilha baixada.');
+};
 
 /* ===================== PAGAMENTOS ===================== */
 function openPagamentoForm(id, preset){
@@ -2476,7 +3014,7 @@ function aplicarImportJson(texto){
     if (!Array.isArray(data.receitas)) DB.receitas = receitasAtuais;
     if (!data.gpGrupos) DB.gpGrupos = gruposAtuais;
     ['gpCategorias','gpGastos','gpSaldoIni','gpBudget','gpMetaGuardar','gpMetaMes'].forEach(k=>{ if (data[k]===undefined) DB[k] = atuaisGp[k]; });
-    saveDB(); closeModal(); renderAll(); toast('Dados importados com sucesso.');
+    saveDB('importação de backup'); closeModal(); renderAll(); toast('Dados importados com sucesso.');
   }catch(err){ toast('Não deu para importar: ' + err.message); }
 }
 window.importarJsonColado = function(){
@@ -2488,6 +3026,17 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
   openModal(`
     <div class="modal-head"><h3>Ajustes</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="settings-list">
+      ${NUVEM_HOST ? `<div class="settings-row">
+        <div class="txt"><b>Nuvem</b><span>${NV.ativo?('Conectada'+(NV.salvoEm?' · última gravação '+new Date(NV.salvoEm).toLocaleString('pt-BR'):'')):'Desconectada'}</span></div>
+        <button class="btn ghost sm" onclick="abrirHistoricoNuvem()">Cópias</button>
+      </div>
+      <div class="settings-row">
+        <div class="txt"><b>Sair deste aparelho</b><span>Apaga a senha e a cópia guardadas neste navegador</span></div>
+        <button class="btn ghost sm" onclick="sairDaNuvem()">Sair</button>
+      </div>` : `<div class="settings-row destaque">
+        <div class="txt"><b>Levar meus dados para a nuvem</b><span>Envia tudo deste navegador para ${NUVEM_SITE.replace('https://','')}, para abrir em qualquer aparelho</span></div>
+        <button class="btn primary sm" onclick="levarParaNuvem()">Enviar</button>
+      </div>`}
       <div class="settings-row">
         <div class="txt"><b>Chave Pix</b><span>Aparece na mensagem de cobrança</span></div>
         <input id="cfgPix" style="max-width:180px" value="${esc(DB.pixKey)}">
@@ -2501,7 +3050,7 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
         <button class="btn ghost sm" id="btnExport">Exportar</button>
       </div>
       <div class="settings-row">
-        <div class="txt"><b>Importar dados (.json)</b><span>Substitui os dados atuais deste navegador</span></div>
+        <div class="txt"><b>Importar dados (.json)</b><span>Substitui os dados atuais${NUVEM_HOST?' (a versão anterior fica no histórico da nuvem)':' deste navegador'}</span></div>
         <button class="btn ghost sm" id="btnImport">Importar</button>
         <input type="file" id="fileImport" accept=".json,application/json,text/plain">
       </div>
@@ -2555,7 +3104,7 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
         const novo = importarPlanilha(wb);
         const resumoImport = `${novo.clientes.length} cliente(s), ${novo.compras.length} venda(s), ${novo.pagamentos.length} pagamento(s), ${novo.contas.length} conta(s).`;
         if(!confirm(`Importar vai substituir todos os dados atuais deste navegador.\n\nEncontrado na planilha: ${resumoImport}\n\nContinuar?`)) return;
-        DB = novo; saveDB(); closeModal(); renderAll(); toast('Planilha importada com sucesso.');
+        DB = novo; saveDB('importação de planilha'); closeModal(); renderAll(); toast('Planilha importada com sucesso.');
       }catch(err){ toast('Não deu para ler a planilha: ' + err.message); }
     };
     reader.readAsArrayBuffer(file);
@@ -2575,7 +3124,7 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
     if(!confirm('Isso apaga TODOS os dados deste navegador. Tem certeza?')) return;
     if(!confirm('Confirma mesmo? Não tem como desfazer.')) return;
     DB = { compras:[], contas:[], pagamentos:[], clientes:[], produtos: SEED_PRODUTOS.slice(), mesAtual: currentYM(), pixKey:'', diasVencimento:5 };
-    saveDB(); closeModal(); renderAll(); toast('Todos os dados foram apagados.');
+    saveDB('importação: apagar tudo'); closeModal(); renderAll(); toast('Todos os dados foram apagados.');
   });
 });
 window.saveSettings = function(){
@@ -3716,6 +4265,7 @@ function renderAll(){
   renderClientes();
   renderProdutos();
   renderVendas();
+  renderLucro();
   renderPagamentos();
   renderContas();
   renderPrevisao();
@@ -3723,6 +4273,7 @@ function renderAll(){
 }
 
 renderAll();
+nuvemIniciar();
 
 /* Link de correção: #lista=<texto em base64url> abre "Conferir com lista" já preenchido.
    Nada é salvo sem a pessoa tocar em "Atualizar contas". */
