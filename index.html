@@ -736,6 +736,38 @@
   .it-revista{flex:1 1 200px;min-width:0;font-size:.84rem;line-height:1.3;padding:4px 2px;} .it-revista b{display:block;font-weight:700;} .it-revista span{font-size:.74rem;color:var(--ink-45);}
   .revistas-box{background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:16px 18px;margin-bottom:18px;}
   .rb-head{margin-bottom:10px;} .rb-head b{display:block;font-weight:800;} .rb-head span{font-size:.82rem;color:var(--ink-45);}
+  .cat-busca{position:relative;margin-bottom:10px;}
+  .cat-busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink-45);}
+  .cat-busca input{width:100%;font:inherit;font-size:1rem;padding:14px 14px 14px 42px;border:none;border-radius:16px;background:#fff;box-shadow:var(--sombra);}
+  .cat-busca input:focus{outline:none;box-shadow:0 0 0 3px rgba(47,84,235,.18),var(--sombra);}
+  .cat-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;} .cat-chips::-webkit-scrollbar{display:none;}
+  .cat-chips button{flex:none;font:inherit;font-size:.82rem;font-weight:700;border:none;border-radius:999px;padding:8px 13px;background:#fff;color:var(--ink-60);box-shadow:var(--sombra);cursor:pointer;}
+  .cat-chips button.on{background:var(--navy);color:#fff;} .cat-chips button.falta{background:transparent;box-shadow:none;color:var(--ink-35);cursor:default;font-weight:600;}
+  .cat-info{font-size:.8rem;color:var(--ink-45);margin:2px 2px 10px;}
+  .cat-lista{display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:var(--sombra);overflow:hidden;}
+  .cat-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #EEF1F5;}
+  .cat-item:first-child{border-top:none;}
+  .ci-txt{min-width:0;} .ci-txt b{display:block;font-weight:700;font-size:.92rem;line-height:1.3;}
+  .ci-cod{display:block;font-size:.72rem;color:var(--ink-45);font-weight:600;}
+  .ci-ganho{display:block;font-size:.76rem;color:var(--ink-45);margin-top:2px;} .ci-ganho b{display:inline;color:var(--ok);font-size:inherit;}
+  .ci-lado{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;}
+  .ci-preco{text-align:right;} .ci-preco b{font-weight:800;font-size:1rem;} .ci-preco s{display:block;font-size:.72rem;color:var(--ink-35);}
+  .cat-vazio{padding:28px 18px;text-align:center;color:var(--ink-45);font-size:.9rem;}
+  .cat-mais{margin:12px auto 0;display:flex;}
+  .pedido-bar{position:sticky;bottom:14px;z-index:40;margin-top:14px;background:var(--navy);color:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 14px 30px -12px rgba(11,27,77,.6);}
+  .pedido-bar[hidden]{display:none;}
+  @media (max-width:760px){ .pedido-bar{margin-right:72px;} .pb-linha .btn{padding:10px 12px;} }
+  .pb-linha{display:flex;align-items:center;gap:10px;justify-content:space-between;}
+  .pb-resumo{background:none;border:none;color:#fff;text-align:left;font:inherit;cursor:pointer;padding:0;min-width:0;} .pb-resumo b{display:block;font-weight:800;} .pb-resumo span{font-size:.78rem;opacity:.8;}
+  .pb-itens{max-height:46vh;overflow-y:auto;margin:4px 6px 10px 0;display:flex;flex-direction:column;gap:8px;}
+  .pb-it{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;}
+  .pb-it b{display:block;font-size:.84rem;font-weight:700;} .pb-it span{font-size:.72rem;opacity:.75;}
+  .pb-ctl{display:flex;align-items:center;gap:6px;flex:none;} .pb-ctl button{width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,255,255,.16);color:#fff;font-weight:800;cursor:pointer;}
+  .pb-ctl input{width:74px;font:inherit;font-size:.82rem;border:none;border-radius:8px;padding:5px 7px;}
+  .pb-limpar{align-self:flex-start;background:none;border:none;color:#fff;opacity:.75;font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;}
+  .meus-produtos{margin-top:22px;background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:14px 16px;}
+  .meus-produtos summary{cursor:pointer;font-weight:800;}
+  .meus-produtos summary span{font-weight:600;color:var(--ink-45);}
 </style>
 </head>
 <body>
@@ -847,22 +879,27 @@
   <section class="tabpanel" id="tab-produtos">
     <div class="panel-head">
       <div>
-        <h2>Catálogo de produtos</h2>
-        <p>Itens das marcas que você revende, com o preço da tabela atual. Ao lançar uma venda, escolha da lista e ajuste só o que mudou de ciclo.</p>
+        <h2>Catálogo das revistas</h2>
+        <p>Busque pelo código ou pelo nome, veja o preço do ciclo, quanto custa para você e quanto você ganha. Monte o pedido da cliente e lance a venda de uma vez.</p>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    </div>
+    <div class="cat-busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+      <input id="catBusca" placeholder="Código ou nome do produto" autocomplete="off" inputmode="search">
+    </div>
+    <div class="cat-chips" id="catChips"></div>
+    <div id="catInfo" class="cat-info"></div>
+    <div id="catLista" class="cat-lista"></div>
+    <div id="catMais"></div>
+    <div id="pedidoBar" class="pedido-bar" hidden></div>
+    <details class="meus-produtos">
+      <summary>Produtos que você cadastrou à mão <span id="meusProdutosQtd"></span></summary>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
         <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg><input id="buscaProdutos" placeholder="Buscar produto…"></div>
-        <button class="btn primary" onclick="openProdutoForm()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
-          Novo produto
-        </button>
+        <button class="btn ghost" onclick="openProdutoForm()">+ Novo produto</button>
       </div>
-    </div>
-    <div class="revistas-box">
-      <div class="rb-head"><div><b>Revistas do ciclo</b><span id="revistasInfo">Carregando…</span></div></div>
-      <div class="busca-revista"><input id="buscaRevistaProd" placeholder="Buscar na revista: código ou nome" autocomplete="off"><div id="buscaRevistaProdRes" class="busca-revista-res fixo"></div></div>
-    </div>
-    <div id="produtosGroups"></div>
+      <div id="produtosGroups"></div>
+    </details>
   </section>
 
   <!-- VENDAS -->
@@ -1856,18 +1893,75 @@ function renderProdutos(){
   }).join('');
 }
 document.getElementById('buscaProdutos').addEventListener('input', renderProdutos);
-carregarRevistas().then(R=>{
-  const el = document.getElementById('revistasInfo'); if (!el) return;
-  el.textContent = R.erro ? 'Não consegui abrir as revistas (abra pelo site).' : R.cats.map(c=>`${c.marca} ${c.ciclo} (${c.produtos})`).join(' · ');
-});
-document.getElementById('buscaRevistaProd').addEventListener('input', e=>{
-  const res = document.getElementById('buscaRevistaProdRes');
-  const achados = buscarNaRevista(e.target.value, 30);
-  res.innerHTML = e.target.value.trim().length<2 ? '' : achados.length ? achados.map(x=>`<div class="br-item">${itemRevistaHtml(x)}</div>`).join('') : '<div class="br-vazio">Nada encontrado.</div>';
-});
+/* ---------- Catálogo das revistas + pedido em montagem ---------- */
+let catMarca = 'Todas', catLimite = 40;
+window.catVerMais = function(){ catLimite += 60; renderCatalogo(); };
+let PEDIDO = (()=>{ try{ return JSON.parse(localStorage.getItem('dgrPedidoAberto')||'[]'); }catch(e){ return []; } })();
+function salvarPedido(){ try{ localStorage.setItem('dgrPedidoAberto', JSON.stringify(PEDIDO)); }catch(e){} }
+function custoItem(marca, preco){ const m = margemMarca(marca); return {m, custo: round2(preco*(1-m/100)), lucro: round2(preco*m/100)}; }
+function renderCatalogo(){
+  const lista = document.getElementById('catLista'); if (!lista) return;
+  const qtdMeus = document.getElementById('meusProdutosQtd'); if (qtdMeus) qtdMeus.textContent = `(${DB.produtos.length})`;
+  if (!REVISTAS){ lista.innerHTML = '<div class="cat-vazio">Carregando revistas…</div>'; carregarRevistas().then(renderCatalogo); return; }
+  if (REVISTAS.erro){ lista.innerHTML = '<div class="cat-vazio">Não consegui abrir as revistas agora. Confira a internet.</div>'; return; }
+  const marcas = ['Todas'].concat(REVISTAS.cats.map(c=>c.marca));
+  const faltam = ['Boticário','Natura','Eudora','Quem Disse, Berenice?','O.U.I','Avon'].filter(m=>!marcas.includes(m));
+  document.getElementById('catChips').innerHTML = marcas.map(m=>`<button type="button" class="${m===catMarca?'on':''}" data-m="${esc(m)}">${esc(m==='Quem Disse, Berenice?'?'QDB':m)}</button>`).join('')
+    + faltam.map(m=>`<button type="button" class="falta" disabled title="Mande a revista desta marca para aparecer aqui">${esc(m)} · sem revista</button>`).join('');
+  document.querySelectorAll('#catChips button[data-m]').forEach(b=>b.onclick=()=>{ catMarca=b.dataset.m; catLimite=40; renderCatalogo(); });
+  const q = (document.getElementById('catBusca').value||'').trim();
+  let r = q.length>=2 ? buscarNaRevista(q, 5000) : REVISTAS.lista.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  if (catMarca!=='Todas') r = r.filter(x=>x.marca===catMarca);
+  if (!q) r = r.filter(x=>x.preco);   // sem busca, mostra primeiro o que tem preço
+  document.getElementById('catInfo').textContent = REVISTAS.cats.filter(c=>catMarca==='Todas'||c.marca===catMarca).map(c=>`${c.marca} ciclo ${c.ciclo}`).join(' · ') + ` — ${r.length} produto(s)${q?' encontrados':''}`;
+  lista.innerHTML = r.length ? r.slice(0, catLimite).map(x=>{
+    const k = x.preco ? custoItem(x.marca, x.preco) : null;
+    const noPedido = PEDIDO.find(it=>it.codigo===x.codigo);
+    return `<div class="cat-item">
+      <div class="ci-txt"><span class="ci-cod">${esc(x.codigo)} · ${esc(x.marca)} · ciclo ${esc(x.ciclo)}</span><b>${esc(x.nome)}</b>
+        ${k?`<span class="ci-ganho">Seu custo ${brl(k.custo)} · você ganha <b>${brl(k.lucro)}</b> (${k.m}%)</span>`:'<span class="ci-ganho">Sem preço na revista: digite ao lançar</span>'}</div>
+      <div class="ci-lado">${x.preco?`<div class="ci-preco">${x.de?`<s>${brl(x.de)}</s>`:''}<b>${brl(x.preco)}</b></div>`:''}
+        <button type="button" class="btn sm ${noPedido?'ghost':'primary'}" onclick="addAoPedido('${esc(x.codigo)}')">${noPedido?`No pedido (${noPedido.qtd}) +1`:'+ Pedido'}</button></div>
+    </div>`; }).join('') : `<div class="cat-vazio">Nada encontrado${q?` para “${esc(q)}”`:''}. ${faltam.length?'Se for '+faltam.join(' ou ')+', ainda falta a revista.':''}</div>`;
+  document.getElementById('catMais').innerHTML = r.length>catLimite ? `<button class="btn ghost cat-mais" onclick="catVerMais()">Mostrar mais (${r.length-catLimite})</button>` : '';
+  renderPedidoBar();
+}
+window.addAoPedido = function(codigo){
+  const x = REVISTAS && REVISTAS.porCodigo[codigo]; if (!x) return;
+  const it = PEDIDO.find(i=>i.codigo===codigo);
+  if (it) it.qtd++; else PEDIDO.push({codigo, marca:x.marca, nome:`${x.codigo} - ${x.nome}`, qtd:1, preco:x.preco||0, revista:`ciclo ${x.ciclo}`});
+  salvarPedido(); renderCatalogo(); toast(`${x.nome.slice(0,40)} no pedido.`);
+};
+window.mudarQtdPedido = function(i, d){ const it = PEDIDO[i]; if (!it) return; it.qtd += d; if (it.qtd<=0) PEDIDO.splice(i,1); salvarPedido(); renderCatalogo(); };
+window.precoPedido = function(i, v){ const it = PEDIDO[i]; if (!it) return; it.preco = round2(parseFloat(String(v).replace(',','.'))||0); salvarPedido(); renderPedidoBar(); };
+window.limparPedido = function(){ if (!confirm('Limpar o pedido?')) return; PEDIDO = []; salvarPedido(); renderCatalogo(); };
+let pedidoAberto = false;
+window.togglePedido = function(){ pedidoAberto = !pedidoAberto; renderPedidoBar(); };
+function renderPedidoBar(){
+  const bar = document.getElementById('pedidoBar'); if (!bar) return;
+  if (!PEDIDO.length){ bar.hidden = true; return; }
+  bar.hidden = false;
+  const total = round2(PEDIDO.reduce((s,it)=>s+it.qtd*it.preco,0));
+  const lucro = round2(PEDIDO.reduce((s,it)=>s+it.qtd*custoItem(it.marca, it.preco).lucro,0));
+  const n = PEDIDO.reduce((s,it)=>s+it.qtd,0);
+  bar.innerHTML = `${pedidoAberto?`<div class="pb-itens">${PEDIDO.map((it,i)=>`<div class="pb-it"><div><b>${esc(it.nome)}</b><span>${esc(it.marca)}</span></div>
+      <div class="pb-ctl"><button type="button" onclick="mudarQtdPedido(${i},-1)" aria-label="Menos">−</button><span>${it.qtd}</span><button type="button" onclick="mudarQtdPedido(${i},1)" aria-label="Mais">+</button>
+      <input type="number" step="0.01" min="0" value="${it.preco||''}" placeholder="preço" onchange="precoPedido(${i}, this.value)" aria-label="Preço"></div></div>`).join('')}
+      <button type="button" class="pb-limpar" onclick="limparPedido()">Limpar pedido</button></div>`:''}
+    <div class="pb-linha">
+      <button type="button" class="pb-resumo" onclick="togglePedido()"><b>Pedido · ${n} item(ns) · ${brl(total)}</b><span>você ganha ~${brl(lucro)} · ${pedidoAberto?'fechar':'ver itens'}</span></button>
+      <button type="button" class="btn primary" onclick="lancarPedido()">Lançar venda</button>
+    </div>`;
+}
+window.lancarPedido = function(){
+  if (!PEDIDO.length) return;
+  if (PEDIDO.some(it=>!it.preco)){ pedidoAberto = true; renderPedidoBar(); toast('Tem item sem preço: digite o preço antes de lançar.'); return; }
+  openVendaForm(null, {itens: PEDIDO.map(it=>Object.assign({}, it)), doPedido: true});
+};
+document.getElementById('catBusca').addEventListener('input', ()=>{ catLimite = 40; renderCatalogo(); });
 
 /* ===================== VENDAS (Compras) ===================== */
-function openVendaForm(id){
+function openVendaForm(id, preset){
   const v = id ? DB.compras.find(x=>x.id===id) : {id:'', clienteId:'', produto:'', marca:'Boticário', dataCompra:new Date().toISOString().slice(0,10), total:'', parcelas:1, valorParcela:'', mesPrimeira:DB.mesAtual, apelido:'', obs:''};
   if(!DB.clientes.length){
     toast('Cadastre um cliente antes de lançar uma venda.');
@@ -1936,7 +2030,7 @@ function openVendaForm(id){
   const form = document.getElementById('formVenda');
 
   let margemMexida = false;
-  let formItens = Array.isArray(v.itens) ? v.itens.map(it=>Object.assign({qtd:1, preco:0}, it)) : [];
+  let formItens = Array.isArray(v.itens) ? v.itens.map(it=>Object.assign({qtd:1, preco:0}, it)) : (preset && preset.itens ? preset.itens : []);
   function renderItensRows(){
     const box = document.getElementById('itensRows');
     box.innerHTML = formItens.map((it,idx)=>`
@@ -2008,6 +2102,7 @@ function openVendaForm(id){
     toast('Produto(s) e total preenchidos — confira as parcelas.');
   });
   renderItensRows();
+  if (preset && preset.itens && preset.itens.length) setTimeout(()=>document.getElementById('btnUsarItens').click());
 
   // total = valor dos produtos − 5% (aniversariante) − cashback; a parcela acompanha
   let mexeuMes = !!id;
@@ -2098,6 +2193,7 @@ function openVendaForm(id){
       const pagas = Math.min(data.parcelas, Math.max(0, parseInt(f.get('pagas'))||0));
       for (let i=0;i<pagas;i++) DB.pagamentos.push({id:uid(), clienteId:data.clienteId, dataPagamento:new Date().toISOString().slice(0,10), mesRef:ymAdd(data.mesPrimeira,i), valor:data.valorParcela, forma:'Já pago', obs:`Parcela ${i+1}/${data.parcelas} paga antes do cadastro — ${data.apelido||data.produto}`});
     }
+    if (!id && preset && preset.doPedido){ PEDIDO = []; salvarPedido(); }
     saveDB(); closeModal(); renderAll(); toast('Venda salva.');
   });
 }
@@ -4382,6 +4478,7 @@ function renderAll(){
   renderCobrancas();
   renderClientes();
   renderProdutos();
+  renderCatalogo();
   renderVendas();
   renderLucro();
   renderPagamentos();
