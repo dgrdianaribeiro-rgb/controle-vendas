@@ -722,6 +722,8 @@
   .lm-item b{font-weight:800;} .lm-item span{display:block;font-size:.78rem;color:var(--ink-45);}
   .lm-val{text-align:right;flex:none;} .lm-val em{font-style:normal;font-weight:700;} .lm-val em.ok{color:var(--ok);} .lm-val em.falta{color:var(--warn);}
   @media (max-width:520px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .card{padding:14px 14px;border-radius:18px;} .card .value{font-size:1.12rem;word-break:break-word;} .card .label{font-size:.74rem;} }
+  .marca-inline{font:inherit;font-size:.86rem;font-weight:600;color:var(--ink);background:var(--paper);border:none;border-radius:10px;padding:6px 26px 6px 10px;cursor:pointer;max-width:170px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px;}
+  .marca-inline:hover, .marca-inline:focus{background-color:var(--acid);outline:none;}
 </style>
 </head>
 <body>
@@ -1289,7 +1291,25 @@ function lucroCompra(c){
   const lucro = round2(receita - custo);
   return {receita, revista, custo, lucro, pct, pctReal: receita>0 ? lucro/receita*100 : 0};
 }
-function mesDaVenda(c){ return (c.dataCompra||'').slice(0,7) || c.mesPrimeira || ''; }
+function mesDaVenda(c){ return (c.dataCompra||'').slice(0,7); }
+/* Vendas sem data da compra: o lucro entra aos poucos, no mês de cada parcela já paga.
+   Os pagamentos de cada cliente quitam as parcelas da mais antiga para a mais nova. */
+let _parcPagas = null;
+function parcelasPagasMapa(){
+  if (_parcPagas) return _parcPagas;
+  const mapa = {}; // compraId -> [ym das parcelas pagas]
+  const pagoPorCliente = {};
+  DB.pagamentos.forEach(p=>{ pagoPorCliente[p.clienteId] = (pagoPorCliente[p.clienteId]||0) + (Number(p.valor)||0); });
+  const porCliente = {};
+  DB.compras.forEach(c=>{ if (!c.mesPrimeira) return; const n = Math.max(1, parseInt(c.parcelas)||1);
+    for (let i=0;i<n;i++) (porCliente[c.clienteId] = porCliente[c.clienteId]||[]).push({c, ym: ymAdd(c.mesPrimeira,i), v: Number(c.valorParcela)||0}); });
+  Object.entries(porCliente).forEach(([cli, parcs])=>{
+    parcs.sort((a,b)=>a.ym.localeCompare(b.ym));
+    let saldo = round2(pagoPorCliente[cli]||0);
+    for (const x of parcs){ if (saldo + 0.01 < x.v) break; saldo = round2(saldo - x.v); (mapa[x.c.id] = mapa[x.c.id]||[]).push(x.ym); }
+  });
+  return (_parcPagas = mapa);
+}
 function produtosPorMarca(marca){
   return DB.produtos.filter(p=>p.marca===marca).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
@@ -2017,7 +2037,7 @@ function renderVendas(){
     return `<tr>
       <td data-label="Cliente"><b>${esc(nomeCliente(c.clienteId))}</b></td>
       <td data-label="Produto(s)">${esc(produtoShort)||'—'}</td>
-      <td data-label="Marca">${esc(c.marca)}</td>
+      <td data-label="Marca"><select class="marca-inline" data-id="${esc(c.id)}" onchange="mudarMarcaVenda(this.dataset.id, this.value)" aria-label="Marca da venda">${MARCAS_VENDA.concat(MARCAS_VENDA.includes(c.marca)?[]:[c.marca||'Outra']).map(m=>`<option ${m===(c.marca||'Outra')?'selected':''}>${esc(m)}</option>`).join('')}</select></td>
       <td data-label="Parcelas">${c.parcelas}x de ${brl(c.valorParcela)}</td>
       <td data-label="Valor parcela" class="num">${brl(c.valorParcela)}</td>
       <td data-label="Lucro" class="num ${lucroCompra(c).lucro<0?'neg':'pos'}"><span>${brl(lucroCompra(c).lucro)} <small class="hint">· ${margemCompra(c)}%</small></span></td>
@@ -2028,18 +2048,28 @@ function renderVendas(){
   }).join('');
 }
 document.getElementById('buscaVendas').addEventListener('input', renderVendas);
+window.mudarMarcaVenda = function(id, marca){
+  const c = DB.compras.find(x=>x.id===id); if (!c || c.marca===marca) return;
+  const antes = c.marca; c.marca = marca;
+  if (c.margem!=null && Number(c.margem)===margemMarca(antes)) delete c.margem;
+  saveDB(); renderVendas(); renderLucro();
+  toast(`${nomeCliente(c.clienteId)}: marca trocada para ${marca} (margem ${margemCompra(c)}%).`);
+};
 
 /* ===================== LUCRO ===================== */
 function lucroDoMes(ym){
   const vendas = DB.compras.filter(c=>mesDaVenda(c)===ym);
-  const t = {ym, vendas, qtd:vendas.length, receita:0, custo:0, lucro:0, revista:0, porGrupo:{}, porMarca:{}, prejuizo:[]};
-  vendas.forEach(c=>{
-    const L = lucroCompra(c);
-    t.receita+=L.receita; t.custo+=L.custo; t.lucro+=L.lucro; t.revista+=L.revista;
+  const pagas = parcelasPagasMapa();
+  const semData = DB.compras.filter(c=>!mesDaVenda(c) && (pagas[c.id]||[]).includes(ym));
+  const t = {ym, vendas, qtd:vendas.length, qtdParcelas:semData.length, receita:0, custo:0, lucro:0, revista:0, porGrupo:{}, porMarca:{}, prejuizo:[]};
+  const soma = (c, L, f, conta)=>{
+    t.receita+=L.receita*f; t.custo+=L.custo*f; t.lucro+=L.lucro*f; t.revista+=L.revista*f;
     const g = GRUPO_MARCA[c.marca]||'Outras', m = c.marca||'Outra';
-    [[t.porGrupo,g],[t.porMarca,m]].forEach(([o,k])=>{ o[k] = o[k]||{receita:0,lucro:0,qtd:0}; o[k].receita+=L.receita; o[k].lucro+=L.lucro; o[k].qtd++; });
-    if (L.lucro<0) t.prejuizo.push({c, L});
-  });
+    [[t.porGrupo,g],[t.porMarca,m]].forEach(([o,k])=>{ o[k] = o[k]||{receita:0,lucro:0,qtd:0,parc:0}; o[k].receita+=L.receita*f; o[k].lucro+=L.lucro*f; if (conta) o[k].qtd++; else o[k].parc++; });
+    if (L.lucro<0 && conta) t.prejuizo.push({c, L});
+  };
+  vendas.forEach(c=>soma(c, lucroCompra(c), 1, true));
+  semData.forEach(c=>{ const L = lucroCompra(c); soma(c, L, 1/Math.max(1, parseInt(c.parcelas)||1), false); if (L.lucro<0 && (pagas[c.id]||[])[0]===ym) t.prejuizo.push({c, L}); });
   ['receita','custo','lucro','revista'].forEach(k=>t[k]=round2(t[k]));
   t.margem = t.receita>0 ? t.lucro/t.receita : 0;
   return t;
@@ -2053,10 +2083,12 @@ function margemReferencia(ym){
 }
 function renderLucro(){
   const box = document.getElementById('lucroConteudo'); if (!box) return;
+  _parcPagas = null;
   const ym = DB.mesAtual, T = lucroDoMes(ym), meta = metaLucro(ym), mref = T.receita>0 && T.lucro>0 ? T.margem : margemReferencia(ym);
   const falta = round2(Math.max(0, meta - T.lucro)), vender = mref>0 ? round2(falta / mref) : 0;
   const prog = meta>0 ? Math.min(100, Math.max(0, T.lucro/meta*100)) : 0;
   const pctTxt = v => (v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  const qtdTxt = m => [m.qtd?`${m.qtd} venda(s)`:'', m.qtdParcelas?`${m.qtdParcelas} parcela(s) paga(s) de vendas sem data`:''].filter(Boolean).join(' + ') || '0 vendas';
   // dinheiro do mês (cobranças) e o que está parado
   let recebido=0, aberto=0, atrasado=0;
   clientesComMovimento(ym).forEach(id=>{ const cob = cobrancaCliente(id, ym); recebido+=cob.pagoMes; aberto+=Math.max(0,cob.totalAberto); atrasado+=Math.max(0,cob.saldoAnterior); });
@@ -2070,7 +2102,7 @@ function renderLucro(){
       <div class="lh-main">
         <span>Lucro das vendas de ${esc(monthLabel(ym))}</span>
         <b class="${T.lucro<0?'neg':''}">${brl(T.lucro)}</b>
-        <small>${T.qtd} venda(s) · vendido ${brl(T.receita)} · margem ${pctTxt(T.margem)}</small>
+        <small>${qtdTxt(T)} · vendido ${brl(T.receita)} · margem ${pctTxt(T.margem)}</small>
       </div>
       <div class="lh-meta">
         <div class="lh-meta-top"><span>Meta de ganho do mês</span><button class="lh-edit" onclick="editarMetaLucro()">${meta>0?brl(meta):'Definir meta'}</button></div>
@@ -2090,13 +2122,13 @@ function renderLucro(){
       ${T.prejuizo.map(({c,L})=>`<tr><td data-label="Cliente"><b>${esc(nomeCliente(c.clienteId))}</b></td><td data-label="Venda">${esc(c.apelido||c.produto||'—')}</td><td data-label="Marca">${esc(c.marca)}</td><td data-label="Cobrado" class="num">${brl(L.receita)}</td><td data-label="Custo" class="num">${brl(L.custo)}</td><td data-label="Prejuízo" class="num neg">${brl(L.lucro)}</td><td class="actions"><button class="btn sm ghost" onclick="openVendaForm('${c.id}')">Ver</button></td></tr>`).join('')}
       </tbody></table></div>`:''}
     <div class="section-title">Por marca em ${esc(monthLabelShort(ym))}</div>
-    ${grupos.length?`<div class="lucro-grupos">${grupos.map(([g,v])=>`<div class="lg-item"><div><b>${esc(g)}</b><span>${v.qtd} venda(s) · ${brl(v.receita)}</span></div><div class="lg-val"><b class="${v.lucro<0?'neg':'pos'}">${brl(round2(v.lucro))}</b><span>${v.receita>0?pctTxt(v.lucro/v.receita):'—'}</span></div></div>`).join('')}</div>`
-      :`<div class="card" style="text-align:center;color:var(--ink-45)">Nenhuma venda com data em ${esc(monthLabel(ym))}.</div>`}
+    ${grupos.length?`<div class="lucro-grupos">${grupos.map(([g,v])=>`<div class="lg-item"><div><b>${esc(g)}</b><span>${[v.qtd?v.qtd+' venda(s)':'', v.parc?v.parc+' parcela(s)':''].filter(Boolean).join(' + ')} · ${brl(round2(v.receita))}</span></div><div class="lg-val"><b class="${v.lucro<0?'neg':'pos'}">${brl(round2(v.lucro))}</b><span>${v.receita>0?pctTxt(v.lucro/v.receita):'—'}</span></div></div>`).join('')}</div>`
+      :`<div class="card" style="text-align:center;color:var(--ink-45)">Nenhuma venda nem parcela paga em ${esc(monthLabel(ym))}.</div>`}
     <div class="section-title">Últimos 12 meses</div>
     <div class="lucro-graf">${meses.map(m=>`<div class="lgf-col" title="${esc(monthLabel(m.ym))}: lucro ${brl(m.lucro)}"><div class="lgf-bar ${m.lucro<0?'neg':''} ${m.ym===ym?'atual':''} ${metaLucro(m.ym)>0&&m.lucro>=metaLucro(m.ym)?'bateu':''}" style="height:${Math.round(Math.abs(m.lucro)/maxLucro*100)}%"></div><span>${esc(monthLabelShort(m.ym).slice(0,3))}</span></div>`).join('')}
 </div>
-    <div class="lucro-meses">${meses.slice().reverse().filter(m=>m.qtd>0||m.ym===ym).map(m=>{ const mt = metaLucro(m.ym); return `<div class="lm-item"><div><b>${esc(monthLabel(m.ym))}</b><span>${m.qtd} venda(s) · vendido ${brl(m.receita)} · custo ${brl(m.custo)}</span></div><div class="lm-val"><b class="${m.lucro<0?'neg':'pos'}">${brl(m.lucro)}</b><span>${m.receita>0?pctTxt(m.margem):'—'}${mt>0?(m.lucro>=mt?' · <em class="ok">meta batida</em>':` · <em class="falta">faltou ${brl(round2(mt-m.lucro))}</em>`):''}</span></div></div>`; }).join('')}</div>
-    <p class="hint" style="margin-top:12px">Lucro = o que a cliente paga − o custo na loja (preço da revista menos o desconto da marca). Descontos de aniversário e cashback saem do seu lucro. As vendas entram no mês da data da compra.</p>`;
+    <div class="lucro-meses">${meses.slice().reverse().filter(m=>m.qtd>0||m.qtdParcelas>0||m.ym===ym).map(m=>{ const mt = metaLucro(m.ym); return `<div class="lm-item"><div><b>${esc(monthLabel(m.ym))}</b><span>${qtdTxt(m)} · vendido ${brl(m.receita)} · custo ${brl(m.custo)}</span></div><div class="lm-val"><b class="${m.lucro<0?'neg':'pos'}">${brl(m.lucro)}</b><span>${m.receita>0?pctTxt(m.margem):'—'}${mt>0?(m.lucro>=mt?' · <em class="ok">meta batida</em>':` · <em class="falta">faltou ${brl(round2(mt-m.lucro))}</em>`):''}</span></div></div>`; }).join('')}</div>
+    <p class="hint" style="margin-top:12px">Lucro = o que a cliente paga − o custo na loja (preço da revista menos o desconto da marca). Descontos de aniversário e cashback saem do seu lucro. Vendas com data entram inteiras no mês da compra. Vendas sem data entram aos poucos: cada parcela já paga leva a sua parte do lucro para o mês dela (os pagamentos da cliente quitam as parcelas mais antigas primeiro).</p>`;
 }
 window.editarMetaLucro = function(){
   const ym = DB.mesAtual, atual = metaLucro(ym);
@@ -2121,19 +2153,19 @@ window.openMargensForm = function(){
   });
 };
 window.baixarPlanilhaLucro = function(){
-  const ym = DB.mesAtual;
-  const l1 = [['Mês','Vendas','Vendido (R$)','Custo na loja (R$)','Lucro (R$)','Margem','Meta (R$)','Diferença da meta (R$)']];
-  for (let i=11;i>=0;i--){ const m = lucroDoMes(ymAdd(ym,-i)), mt = metaLucro(m.ym); l1.push([monthLabel(m.ym), m.qtd, m.receita, m.custo, m.lucro, m.receita>0?round2(m.margem*100)/100:0, mt||'', mt?round2(m.lucro-mt):'']); }
+  const ym = DB.mesAtual; _parcPagas = null;
+  const l1 = [['Mês','Vendas com data','Parcelas pagas (vendas sem data)','Vendido (R$)','Custo na loja (R$)','Lucro (R$)','Margem','Meta (R$)','Diferença da meta (R$)']];
+  for (let i=11;i>=0;i--){ const m = lucroDoMes(ymAdd(ym,-i)), mt = metaLucro(m.ym); l1.push([monthLabel(m.ym), m.qtd, m.qtdParcelas, m.receita, m.custo, m.lucro, m.receita>0?round2(m.margem*100)/100:0, mt||'', mt?round2(m.lucro-mt):'']); }
   const l2 = [['Data da compra','Mês','Cliente','Venda','Marca','Grupo','Preço revista (R$)','Aniversário 5%','Cashback (R$)','Cobrado (R$)','Margem da loja','Custo (R$)','Lucro (R$)','Margem real','Parcelas']];
   DB.compras.slice().sort((a,b)=>(mesDaVenda(b)+(b.dataCompra||'')).localeCompare(mesDaVenda(a)+(a.dataCompra||''))).forEach(c=>{
     const L = lucroCompra(c);
-    l2.push([c.dataCompra?c.dataCompra.split('-').reverse().join('/'):'', mesDaVenda(c)?monthLabel(mesDaVenda(c)):'', nomeCliente(c.clienteId), c.apelido||c.produto||'', c.marca||'', GRUPO_MARCA[c.marca]||'Outras', L.revista, c.descontoAniversario?'Sim':'', Number(c.cashback)||0, L.receita, L.pct/100, L.custo, L.lucro, L.receita>0?round2(L.pctReal)/100:0, `${c.parcelas}x de ${brl(c.valorParcela)}`]);
+    l2.push([c.dataCompra?c.dataCompra.split('-').reverse().join('/'):'', mesDaVenda(c)?monthLabel(mesDaVenda(c)):`sem data · ${((parcelasPagasMapa()[c.id])||[]).length}/${c.parcelas} parcelas pagas`, nomeCliente(c.clienteId), c.apelido||c.produto||'', c.marca||'', GRUPO_MARCA[c.marca]||'Outras', L.revista, c.descontoAniversario?'Sim':'', Number(c.cashback)||0, L.receita, L.pct/100, L.custo, L.lucro, L.receita>0?round2(L.pctReal)/100:0, `${c.parcelas}x de ${brl(c.valorParcela)}`]);
   });
   const l3 = [['Marca','Grupo','Margem (desconto da loja)']].concat(MARCAS_VENDA.map(m=>[m, GRUPO_MARCA[m], margemMarca(m)/100]));
   const pct = (ws, cols, n) => { for (let r=1;r<n;r++) cols.forEach(c=>{ const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell && typeof cell.v==='number') cell.z='0.0%'; }); };
   const money = (ws, cols, n) => { for (let r=1;r<n;r++) cols.forEach(c=>{ const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell && typeof cell.v==='number') cell.z='"R$" #,##0.00'; }); };
   const wb = XLSX.utils.book_new();
-  const ws1 = XLSX.utils.aoa_to_sheet(l1); ws1['!cols']=[{wch:18},{wch:8},{wch:14},{wch:16},{wch:12},{wch:9},{wch:12},{wch:18}]; money(ws1,[2,3,4,6,7],l1.length); pct(ws1,[5],l1.length);
+  const ws1 = XLSX.utils.aoa_to_sheet(l1); ws1['!cols']=[{wch:18},{wch:10},{wch:14},{wch:14},{wch:16},{wch:12},{wch:9},{wch:12},{wch:18}]; money(ws1,[3,4,5,7,8],l1.length); pct(ws1,[6],l1.length);
   const ws2 = XLSX.utils.aoa_to_sheet(l2); ws2['!cols']=[{wch:12},{wch:16},{wch:20},{wch:34},{wch:14},{wch:16},{wch:12},{wch:10},{wch:10},{wch:12},{wch:10},{wch:12},{wch:12},{wch:10},{wch:16}]; money(ws2,[6,8,9,11,12],l2.length); pct(ws2,[10,13],l2.length);
   const ws3 = XLSX.utils.aoa_to_sheet(l3); ws3['!cols']=[{wch:22},{wch:18},{wch:12}]; pct(ws3,[2],l3.length);
   XLSX.utils.book_append_sheet(wb, ws1, 'Lucro por mês');
