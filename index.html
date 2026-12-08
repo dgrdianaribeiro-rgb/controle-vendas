@@ -724,6 +724,18 @@
   @media (max-width:520px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .card{padding:14px 14px;border-radius:18px;} .card .value{font-size:1.12rem;word-break:break-word;} .card .label{font-size:.74rem;} }
   .marca-inline{font:inherit;font-size:.86rem;font-weight:600;color:var(--ink);background:var(--paper);border:none;border-radius:10px;padding:6px 26px 6px 10px;cursor:pointer;max-width:170px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px;}
   .marca-inline:hover, .marca-inline:focus{background-color:var(--acid);outline:none;}
+  .busca-revista{position:relative;margin-bottom:10px;}
+  .busca-revista input{width:100%;font:inherit;font-size:.92rem;padding:11px 14px;border:1px solid #E4E7EC;background:#fff;border-radius:12px;}
+  .busca-revista input:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3px rgba(47,84,235,.15);}
+  .busca-revista-res{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+  .busca-revista-res:empty{display:none;}
+  .br-item{display:block;text-align:left;width:100%;font:inherit;font-size:.86rem;background:#fff;border:none;border-radius:12px;padding:9px 12px;box-shadow:var(--sombra);cursor:pointer;color:var(--ink);}
+  button.br-item:hover{background:var(--acid);}
+  .br-item b{color:var(--volt-deep);margin-right:4px;} .br-item span{display:block;font-size:.76rem;color:var(--ink-45);margin-top:2px;} .br-item s{opacity:.7;}
+  .br-vazio{font-size:.84rem;color:var(--ink-45);padding:6px 2px;}
+  .it-revista{flex:1 1 200px;min-width:0;font-size:.84rem;line-height:1.3;padding:4px 2px;} .it-revista b{display:block;font-weight:700;} .it-revista span{font-size:.74rem;color:var(--ink-45);}
+  .revistas-box{background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:16px 18px;margin-bottom:18px;}
+  .rb-head{margin-bottom:10px;} .rb-head b{display:block;font-weight:800;} .rb-head span{font-size:.82rem;color:var(--ink-45);}
 </style>
 </head>
 <body>
@@ -845,6 +857,10 @@
           Novo produto
         </button>
       </div>
+    </div>
+    <div class="revistas-box">
+      <div class="rb-head"><div><b>Revistas do ciclo</b><span id="revistasInfo">Carregando…</span></div></div>
+      <div class="busca-revista"><input id="buscaRevistaProd" placeholder="Buscar na revista: código ou nome" autocomplete="off"><div id="buscaRevistaProdRes" class="busca-revista-res fixo"></div></div>
     </div>
     <div id="produtosGroups"></div>
   </section>
@@ -1286,7 +1302,13 @@ function margemCompra(c){ return c.margem!=null && c.margem!=='' ? Number(c.marg
 function lucroCompra(c){
   const receita = round2(Number(c.total)||0);
   const revista = round2(c.valorCheio!=null && c.valorCheio!=='' && Number(c.valorCheio)>0 ? Number(c.valorCheio) : receita);
-  const pct = margemCompra(c);
+  let pct = margemCompra(c);
+  const itens = (c.margem==null || c.margem==='') && Array.isArray(c.itens) ? c.itens.filter(it=>(Number(it.preco)||0)>0) : [];
+  const somaItens = itens.reduce((s,it)=>s+(Number(it.qtd)||1)*Number(it.preco),0);
+  if (somaItens>0){
+    const custoItens = itens.reduce((s,it)=>s+(Number(it.qtd)||1)*Number(it.preco)*(1-margemMarca(it.marca||c.marca)/100),0);
+    pct = round2((1 - custoItens/somaItens)*100*10)/10;
+  }
   const custo = round2(revista * (1 - pct/100));
   const lucro = round2(receita - custo);
   return {receita, revista, custo, lucro, pct, pctReal: receita>0 ? lucro/receita*100 : 0};
@@ -1318,6 +1340,34 @@ function produtoOptions(marca, selectedId){
   const opts = lista.map(p=>`<option value="${esc(p.id)}" data-preco="${p.preco}" ${p.id===selectedId?'selected':''}>${esc(p.nome)}</option>`).join('');
   return `<option value="">Escolha um produto…</option>` + opts;
 }
+
+/* ===================== REVISTAS (preço da revista por código) =====================
+   Os arquivos ficam em revistas/*.json (gerados a partir dos PDFs de cada ciclo). */
+let REVISTAS = null, _revistasPromessa = null;
+function semAcento(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function carregarRevistas(){
+  if (_revistasPromessa) return _revistasPromessa;
+  _revistasPromessa = (async()=>{
+    try{
+      const idx = await (await fetch('revistas/index.json', {cache:'no-cache'})).json();
+      const cats = await Promise.all(idx.map(async r=>{ const d = await (await fetch('revistas/'+r.arquivo, {cache:'no-cache'})).json(); return Object.assign({}, r, {itens: d.itens}); }));
+      const lista = [];
+      cats.forEach(c=>c.itens.forEach(([codigo,nome,preco,de])=>lista.push({codigo, nome, preco, de, marca:c.marca, ciclo:c.ciclo, busca: semAcento(codigo+' '+nome)})));
+      REVISTAS = {cats, lista, porCodigo: Object.fromEntries(lista.map(x=>[x.codigo,x]))};
+    }catch(e){ REVISTAS = {cats:[], lista:[], porCodigo:{}, erro:true}; }
+    return REVISTAS;
+  })();
+  return _revistasPromessa;
+}
+function buscarNaRevista(q, max){
+  if (!REVISTAS || !q) return [];
+  const t = semAcento(q).trim(); if (t.length<2) return [];
+  const palavras = t.split(/\s+/);
+  const r = REVISTAS.lista.filter(x=>palavras.every(w=>x.busca.includes(w)));
+  r.sort((a,b)=>(b.codigo.startsWith(t)?1:0)-(a.codigo.startsWith(t)?1:0) || (b.preco?1:0)-(a.preco?1:0));
+  return r.slice(0, max||8);
+}
+function itemRevistaHtml(x){ return `<b>${esc(x.codigo)}</b> ${esc(x.nome)}<span>${esc(x.marca)} · ciclo ${esc(x.ciclo)} · ${x.preco?brl(x.preco)+(x.de?` <s>${brl(x.de)}</s>`:''):'sem preço na revista'}</span>`; }
 
 /* ===================== COMPUTE (regras de negócio) ===================== */
 function parcelaIdx(mesPrimeira, mesRef){ return ymDiff(mesRef, mesPrimeira)+1; }
@@ -1806,6 +1856,15 @@ function renderProdutos(){
   }).join('');
 }
 document.getElementById('buscaProdutos').addEventListener('input', renderProdutos);
+carregarRevistas().then(R=>{
+  const el = document.getElementById('revistasInfo'); if (!el) return;
+  el.textContent = R.erro ? 'Não consegui abrir as revistas (abra pelo site).' : R.cats.map(c=>`${c.marca} ${c.ciclo} (${c.produtos})`).join(' · ');
+});
+document.getElementById('buscaRevistaProd').addEventListener('input', e=>{
+  const res = document.getElementById('buscaRevistaProdRes');
+  const achados = buscarNaRevista(e.target.value, 30);
+  res.innerHTML = e.target.value.trim().length<2 ? '' : achados.length ? achados.map(x=>`<div class="br-item">${itemRevistaHtml(x)}</div>`).join('') : '<div class="br-vazio">Nada encontrado.</div>';
+});
 
 /* ===================== VENDAS (Compras) ===================== */
 function openVendaForm(id){
@@ -1826,8 +1885,9 @@ function openVendaForm(id){
         </div>
       </div>
       <div class="field span2">
-        <label>Itens do catálogo (opcional)</label>
+        <label>Itens da revista (opcional)</label>
         <div class="itens-box">
+          <div class="busca-revista"><input id="buscaRevista" placeholder="Buscar na revista: código ou nome" autocomplete="off"><div id="buscaRevistaRes" class="busca-revista-res"></div></div>
           <div id="itensRows"></div>
           <button type="button" class="btn sm ghost" id="btnAddItem">+ item</button>
           <div class="itens-total">
@@ -1875,24 +1935,25 @@ function openVendaForm(id){
   `);
   const form = document.getElementById('formVenda');
 
-  let formItens = [];
+  let margemMexida = false;
+  let formItens = Array.isArray(v.itens) ? v.itens.map(it=>Object.assign({qtd:1, preco:0}, it)) : [];
   function renderItensRows(){
     const box = document.getElementById('itensRows');
     box.innerHTML = formItens.map((it,idx)=>`
       <div class="item-row" data-idx="${idx}">
-        <select class="it-marca">${MARCAS.slice(0,4).map(m=>`<option ${m===it.marca?'selected':''}>${m}</option>`).join('')}</select>
-        <select class="it-produto">${produtoOptions(it.marca, it.produtoId)}</select>
+        ${it.codigo ? `<div class="it-revista"><b>${esc(it.nome)}</b><span>${esc(it.marca)}${it.revista?' · '+esc(it.revista):''}</span></div>` : `<select class="it-marca">${MARCAS.slice(0,4).map(m=>`<option ${m===it.marca?'selected':''}>${m}</option>`).join('')}</select>
+        <select class="it-produto">${produtoOptions(it.marca, it.produtoId)}</select>`}
         <input type="number" class="it-qtd" min="1" step="1" value="${it.qtd}" title="Quantidade">
         <input type="number" class="it-preco" min="0" step="0.01" value="${it.preco}" title="Preço unitário">
         <button type="button" class="it-remove" title="Remover">×</button>
       </div>`).join('');
     box.querySelectorAll('.item-row').forEach(row=>{
       const idx = Number(row.dataset.idx);
-      row.querySelector('.it-marca').addEventListener('change', e=>{
+      if (row.querySelector('.it-marca')) row.querySelector('.it-marca').addEventListener('change', e=>{
         formItens[idx].marca = e.target.value; formItens[idx].produtoId=''; formItens[idx].nome=''; formItens[idx].preco=0;
         renderItensRows();
       });
-      row.querySelector('.it-produto').addEventListener('change', e=>{
+      if (row.querySelector('.it-produto')) row.querySelector('.it-produto').addEventListener('change', e=>{
         const opt = e.target.selectedOptions[0];
         formItens[idx].produtoId = e.target.value;
         formItens[idx].nome = opt && opt.value ? opt.textContent : '';
@@ -1907,7 +1968,26 @@ function openVendaForm(id){
   }
   function updateItensTotal(){
     document.getElementById('itensTotal').textContent = brl(round2(formItens.reduce((s,it)=>s+it.qtd*it.preco,0)));
+    setTimeout(()=>{ if (typeof atualizarLucroVenda==='function') atualizarLucroVenda(); });
   }
+  const inpRev = document.getElementById('buscaRevista'), resRev = document.getElementById('buscaRevistaRes');
+  let achados = [];
+  function mostrarAchados(){
+    const q = inpRev.value;
+    if (!REVISTAS){ resRev.innerHTML = q.trim().length>1 ? '<div class="br-vazio">Carregando revistas…</div>' : ''; carregarRevistas().then(()=>{ if (inpRev.value===q) mostrarAchados(); }); return; }
+    if (REVISTAS.erro){ resRev.innerHTML = '<div class="br-vazio">Não consegui abrir as revistas agora.</div>'; return; }
+    achados = buscarNaRevista(q, 8);
+    resRev.innerHTML = q.trim().length<2 ? '' : achados.length ? achados.map((x,i)=>`<button type="button" class="br-item" data-i="${i}">${itemRevistaHtml(x)}</button>`).join('') : '<div class="br-vazio">Nada encontrado nas revistas carregadas.</div>';
+    resRev.querySelectorAll('.br-item').forEach(b=>b.addEventListener('click', ()=>{
+      const x = achados[Number(b.dataset.i)];
+      formItens.push({marca:x.marca, codigo:x.codigo, nome:`${x.codigo} - ${x.nome}`, qtd:1, preco:x.preco||0, revista:`ciclo ${x.ciclo}`});
+      inpRev.value=''; resRev.innerHTML=''; renderItensRows();
+      if (!x.preco) toast('Esse produto está sem preço na revista: digite o preço na linha do item.');
+    }));
+  }
+  inpRev.addEventListener('input', mostrarAchados);
+  inpRev.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); const b = resRev.querySelector('.br-item'); if (b) b.click(); } });
+  carregarRevistas();
   document.getElementById('btnAddItem').addEventListener('click', ()=>{
     formItens.push({marca: form.marca.value || 'Boticário', produtoId:'', nome:'', qtd:1, preco:0});
     renderItensRows();
@@ -1920,8 +2000,11 @@ function openVendaForm(id){
     form.produto.value = produtoText;
     form.valorCheio.value = total;
     recalcTotal(true);
-    if (validItens.length===1) { form.marca.value = validItens[0].marca; if(!form.apelido.value) form.apelido.value = validItens[0].nome; }
-    updatePreview();
+    const porMarca = {}; validItens.forEach(it=>{ porMarca[it.marca] = (porMarca[it.marca]||0) + it.qtd*it.preco; });
+    const principal = Object.entries(porMarca).sort((a,b)=>b[1]-a[1])[0];
+    if (principal && MARCAS_VENDA.includes(principal[0])){ form.marca.value = principal[0]; form.margem.value = margemMarca(principal[0]); }
+    if (validItens.length===1 && !form.apelido.value) form.apelido.value = validItens[0].nome.replace(/^\d+\s*-\s*/,'');
+    updatePreview(); atualizarLucroVenda();
     toast('Produto(s) e total preenchidos — confira as parcelas.');
   });
   renderItensRows();
@@ -1941,11 +2024,12 @@ function openVendaForm(id){
   }
   ['valorCheio','cashback','parcelas'].forEach(n=>form[n].addEventListener('input', ()=>{ recalcTotal(true); updatePreview(); }));
   function atualizarLucroVenda(){
-    const L = lucroCompra({total: parseFloat(form.total.value)||0, valorCheio: parseFloat(form.valorCheio.value)||0, margem: parseFloat(form.margem.value), marca: form.marca.value});
+    const comItens = formItens.filter(it=>it.nome && it.preco>0);
+    const mDigitada = parseFloat(form.margem.value);
+    const L = lucroCompra({total: parseFloat(form.total.value)||0, valorCheio: parseFloat(form.valorCheio.value)||0, margem: comItens.length && !margemMexida ? null : mDigitada, marca: form.marca.value, itens: comItens});
     const box = document.getElementById('vendaLucro'); if (!box) return;
     box.innerHTML = L.receita>0 ? `<div><span>Custo na loja</span><b>${brl(L.custo)}</b></div><div><span>Seu lucro</span><b class="${L.lucro<0?'neg':'pos'}">${brl(L.lucro)}</b></div><div><span>Margem real</span><b class="${L.lucro<0?'neg':''}">${L.pctReal.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b></div>${L.lucro<0?'<p class="neg">Com esse desconto/cashback a venda dá prejuízo.</p>':''}` : '';
   }
-  let margemMexida = false;
   form.margem.addEventListener('input', ()=>{ margemMexida = true; atualizarLucroVenda(); });
   form.marca.addEventListener('change', ()=>{ if (!margemMexida) form.margem.value = margemMarca(form.marca.value); atualizarLucroVenda(); });
   ['valorCheio','cashback','aniversario'].forEach(n=>form[n].addEventListener('input', ()=>setTimeout(atualizarLucroVenda)));
@@ -2005,8 +2089,10 @@ function openVendaForm(id){
       cashback: round2(parseFloat(f.get('cashback'))||0),
       descontoAniversario: !!f.get('aniversario')
     };
+    const itensValidos = formItens.filter(it=>it.nome).map(it=>({marca:it.marca, codigo:it.codigo||'', nome:it.nome, qtd:it.qtd, preco:round2(it.preco), revista:it.revista||''}));
+    if (itensValidos.length) data.itens = itensValidos; else if (id) delete v.itens;
     const mg = parseFloat(f.get('margem'));
-    if (!isNaN(mg) && mg!==margemMarca(data.marca)) data.margem = mg; else if (id) delete v.margem;
+    if (margemMexida && !isNaN(mg) && mg!==margemMarca(data.marca)) data.margem = mg; else if (!margemMexida && v.margem!=null && !isNaN(mg) && mg===Number(v.margem)) data.margem = mg; else if (id) delete v.margem;
     if (id){ Object.assign(v, data); } else {
       DB.compras.push(Object.assign({id:uid()}, data));
       const pagas = Math.min(data.parcelas, Math.max(0, parseInt(f.get('pagas'))||0));
