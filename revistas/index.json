@@ -1,11 +1,19 @@
 [
  {
+  "arquivo": "boticario-17.json",
+  "marca": "Boticário",
+  "ciclo": "17",
+  "titulo": "Boticário ciclo 17",
+  "produtos": 1574,
+  "comPreco": 1569
+ },
+ {
   "arquivo": "natura-19.json",
   "marca": "Natura",
   "ciclo": "19",
   "titulo": "Natura ciclo 19 (Norte e Nordeste)",
-  "produtos": 572,
-  "comPreco": 572
+  "produtos": 1047,
+  "comPreco": 1020
  },
  {
   "arquivo": "eudora-17.json",
@@ -13,7 +21,7 @@
   "ciclo": "17",
   "titulo": "Eudora ciclo 17",
   "produtos": 737,
-  "comPreco": 437
+  "comPreco": 736
  },
  {
   "arquivo": "qdb-17.json",
@@ -21,7 +29,7 @@
   "ciclo": "17",
   "titulo": "Quem Disse, Berenice? ciclo 17",
   "produtos": 444,
-  "comPreco": 2
+  "comPreco": 9
  },
  {
   "arquivo": "oui-14.json",
@@ -29,6 +37,6 @@
   "ciclo": "14",
   "titulo": "O.U.I ciclo 14",
   "produtos": 83,
-  "comPreco": 79
+  "comPreco": 80
  }
 ]
