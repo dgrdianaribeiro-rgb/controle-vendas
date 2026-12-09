@@ -42,6 +42,7 @@ async function senhaOk(req: Request): Promise<boolean> {
   if (!ok) await espera(800) // freia tentativas repetidas
   return ok
 }
+const versaoTag = (m: unknown) => `"v${Number((m as any)?.versao) || 0}"`
 const hoje = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10) // dia em Brasília
 
 export default async (req: Request, context: Context) => {
@@ -71,7 +72,7 @@ export default async (req: Request, context: Context) => {
       const r = await s.getWithMetadata("dados", { type: "text" })
       if (!r) return json(req, { dados: null }, 200)
       return new Response(`{"dados":${r.data},"meta":${JSON.stringify(r.metadata || {})}}`, {
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ETag: r.etag || "", ...cors(req) },
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ETag: versaoTag(r.metadata), ...cors(req) },
       })
     }
     if (req.method === "PUT") {
@@ -81,23 +82,25 @@ export default async (req: Request, context: Context) => {
       const meta = { salvoEm: new Date().toISOString(), aparelho: String(corpo.aparelho || "").slice(0, 80), motivo: String(corpo.motivo || "").slice(0, 120) }
       const ifMatch = req.headers.get("if-match")
       const atual = await s.getMetadata("dados")
+      // controle de versão próprio: cada gravação aumenta "versao"; quem gravar com versão velha recebe 409
+      const verAtual = Number((atual?.metadata as any)?.versao) || 0
+      const tagAtual = versaoTag(atual?.metadata)
+      const conflito = !!atual && !!ifMatch && ifMatch !== "*" && (ifMatch === "novo" || (ifMatch !== tagAtual && ifMatch !== atual.etag))
+      if (conflito) {
+        const r = await s.getWithMetadata("dados", { type: "text" })
+        return new Response(`{"erro":"conflito","dados":${r ? r.data : "null"}}`, {
+          status: 409, headers: { "Content-Type": "application/json; charset=utf-8", ETag: versaoTag(r?.metadata), ...cors(req) },
+        })
+      }
+      ;(meta as any).versao = verAtual + 1
       // antes de substituir tudo (importação/restauração), guarda o que havia
       if (atual && corpo.motivo && /import|restaur/i.test(corpo.motivo)) {
         const antes = await s.get("dados", { type: "text" })
         if (antes) await s.set(`hist/antes-${Date.now()}`, antes, { metadata: { motivo: "cópia automática antes de " + corpo.motivo } })
       }
-      let res: { modified: boolean; etag?: string }
-      if (ifMatch && ifMatch !== "*" && atual) res = await s.set("dados", texto, { metadata: meta, onlyIfMatch: ifMatch })
-      else if (ifMatch === "novo") res = await s.set("dados", texto, { metadata: meta, onlyIfNew: true })
-      else res = await s.set("dados", texto, { metadata: meta })
-      if (!res.modified) {
-        const r = await s.getWithMetadata("dados", { type: "text" })
-        return new Response(`{"erro":"conflito","dados":${r ? r.data : "null"}}`, {
-          status: 409, headers: { "Content-Type": "application/json; charset=utf-8", ETag: (r && r.etag) || "", ...cors(req) },
-        })
-      }
+      await s.set("dados", texto, { metadata: meta })
       context.waitUntil(s.set(`hist/${hoje()}`, texto, { metadata: meta }))
-      return json(req, { ok: true, salvoEm: meta.salvoEm }, 200, { ETag: res.etag || "" })
+      return json(req, { ok: true, salvoEm: meta.salvoEm, versao: (meta as any).versao }, 200, { ETag: versaoTag(meta) })
     }
   }
 
