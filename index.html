@@ -768,6 +768,40 @@
   .meus-produtos{margin-top:22px;background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:14px 16px;}
   .meus-produtos summary{cursor:pointer;font-weight:800;}
   .meus-produtos summary span{font-weight:600;color:var(--ink-45);}
+
+  /* fila de envio */
+  .fila-tag{font-size:.72rem;color:#0E7A43;background:#E7F8EE;border-radius:999px;padding:4px 10px;align-self:center;white-space:nowrap}
+  .fila-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .fila-chip{border:1px solid var(--line,#E4E7EC);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;color:var(--ink-60,#475467);cursor:pointer}
+  .fila-chip span{display:inline-block;min-width:18px;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--muted-bg,#F2F4F7);font-size:.72rem}
+  .fila-chip.on{background:var(--navy,#0B1B4D);border-color:var(--navy,#0B1B4D);color:#fff}
+  .fila-chip.on span{background:rgba(255,255,255,.18);color:#fff}
+  .fila-prog{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--ink-45,#667085);margin-bottom:6px}
+  .fila-prog span:first-child{font-weight:800;color:var(--ink,#101828)}
+  .fila-prog label{margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer}
+  .fila-barra{height:6px;border-radius:999px;background:var(--muted-bg,#F2F4F7);overflow:hidden;margin-bottom:14px}
+  .fila-barra i{display:block;height:100%;background:#25D366;border-radius:999px;transition:width .3s}
+  .fila-chat{background:#EFEAE2;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .fila-contato{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px}
+  .fila-contato b{display:block;font-size:.95rem}
+  .fila-contato span{font-size:.78rem;color:var(--ink-45,#667085)}
+  .fila-av{width:38px;height:38px;border-radius:50%;background:var(--navy2,#1D39C4);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex:none}
+  .fila-bolha-wrap{display:flex;justify-content:flex-end}
+  .fila-bolha{width:92%;border:0;border-radius:14px 4px 14px 14px;background:#D9FDD3;padding:12px 14px;font:inherit;font-size:.88rem;line-height:1.55;resize:vertical;min-height:150px;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .fila-bolha:focus{outline:2px solid #25D366}
+  .fila-enviada{align-self:flex-end;font-size:.75rem;color:#0E7A43;font-weight:700}
+  .fila-tel{display:flex;gap:8px;margin-top:10px}
+  .fila-tel input{flex:1}
+  .fila-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .fila-acoes .btn.primary{margin-left:auto;background:#25D366;border-color:#25D366;color:#fff}
+  .fila-acoes .btn[disabled]{opacity:.45;pointer-events:none}
+  .fila-modo{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E4E7EC);font-size:.8rem;color:var(--ink-60,#475467)}
+  .fila-modo label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .fila-modo small{color:var(--ink-35,#98A2B3)}
+  .fila-vazia{text-align:center;padding:30px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;color:var(--ink-60,#475467)}
+  .fila-vazia span{font-size:.82rem}
+  .fila-ok{width:52px;height:52px;border-radius:50%;background:#E7F8EE;color:#0E7A43;font-size:1.6rem;display:flex;align-items:center;justify-content:center;font-weight:800}
+  @media (max-width:560px){ .fila-acoes .btn.primary{width:100%;margin-left:0;order:-1} .fila-bolha{width:100%} .fila-prog label{margin-left:0} }
 </style>
 </head>
 <body>
@@ -836,6 +870,10 @@
         <p>O que cada cliente deve neste mês, somado ao que ficou de meses anteriores. Gere e envie a mensagem pelo WhatsApp direto daqui.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="abrirFilaEnvio()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"></path><path d="M8 11h8M8 14h5"></path></svg>
+          Fila de envio
+        </button>
         <button class="btn ghost" onclick="abrirEditorMensagem()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
           Editar mensagem
@@ -1101,12 +1139,15 @@ function saveDB(motivo){
   nuvemAgendar(motivo);
 }
 
-/* ===================== NUVEM (Netlify) =====================
-   No site gestao-de-compra.netlify.app os dados ficam no banco da nuvem: entra com senha,
+/* ===================== NUVEM (Vercel) =====================
+   No site gestao-de-compra.vercel.app os dados ficam no banco da nuvem: entra com senha,
    cada alteração é enviada sozinha e qualquer navegador/celular vê a mesma coisa.
+   O endereço anterior (gestao-de-compra.netlify.app) continua no ar só para a mudança:
+   no primeiro acesso ao endereço novo, a mesma senha traz todos os dados e as cópias de lá.
    No site antigo (github.io) o app segue local, com um botão para levar os dados para a nuvem. */
-const NUVEM_SITE = 'https://gestao-de-compra.netlify.app';
-const NUVEM_HOST = /(^|--)gestao-de-compra\.netlify\.app$/.test(location.hostname) || /[?&]nuvem=1/.test(location.search);
+const NUVEM_SITE = 'https://gestao-de-compra.vercel.app';
+const NUVEM_VERCEL = /(^|\.)vercel\.app$/.test(location.hostname);
+const NUVEM_HOST = NUVEM_VERCEL || /(^|--)gestao-de-compra\.netlify\.app$/.test(location.hostname) || /[?&]nuvem=1/.test(location.search);
 const NUVEM_API = NUVEM_HOST ? '' : NUVEM_SITE;
 const NV = { ativo:false, senha:'', etag:'', pendente:false, enviando:false, timer:null, ultimoEnvio:'', salvoEm:'', estado:'local', motivo:'' };
 function nvLer(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
@@ -1201,7 +1242,24 @@ function nvTelaEntrar(msg){
     e.preventDefault(); const senha = document.getElementById('nvSenha').value; nvEntrar(senha);
   });
 }
+function nvTelaMudanca(msg){
+  nvTela(`<p class="nuvem-sub"><b>Endereço novo do app.</b> Digite a <b>mesma senha de sempre</b>: eu trago todos os seus dados e as cópias do endereço antigo.</p>
+    <form id="nvForm" class="nuvem-form"><input type="password" id="nvSenha" autocomplete="current-password" placeholder="Sua senha" minlength="6" required>
+    ${msg?`<div class="nuvem-erro">${esc(msg)}</div>`:''}<button class="btn primary" type="submit">Trazer meus dados e entrar</button></form>`);
+  document.getElementById('nvForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const a = document.getElementById('nvSenha').value;
+    nvTela('<p class="nuvem-sub">Trazendo seus dados e cópias… isso leva alguns segundos.</p>');
+    const r = await nvFetch('/api/setup', {method:'POST', body: JSON.stringify({senha:a})}, null).catch(()=>null);
+    if (!r) return nvTelaMudanca('Sem conexão. Tente de novo.');
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok){ if (r.status===409) return nvTelaEntrar('A senha já existe. Entre com ela.'); return nvTelaMudanca(j.erro||'Não deu para trazer os dados.'); }
+    await nvEntrar(a);
+    if (j.trouxe) toast(`Pronto! Seus dados vieram do endereço antigo${j.copias?` (com ${j.copias} cópias)`:''}. Use só este endereço daqui para a frente.`);
+  });
+}
 function nvTelaCriar(msg){
+  if (NUVEM_VERCEL) return nvTelaMudanca(msg);
   nvTela(`<p class="nuvem-sub">Primeiro acesso: crie a senha que vai proteger seus dados. Use em todos os aparelhos.</p>
     <form id="nvForm" class="nuvem-form"><input type="password" id="nvSenha" autocomplete="new-password" placeholder="Nova senha (mín. 6)" minlength="6" required>
     <input type="password" id="nvSenha2" autocomplete="new-password" placeholder="Repita a senha" required>
@@ -1259,6 +1317,7 @@ async function nuvemIniciar(){
   nvTela('<p class="nuvem-sub">Conectando…</p>');
   try{
     const r = await nvFetch('/api/status', {}, null); const st = await r.json();
+    if (st.banco==='nenhum') return nvTela('<p class="nuvem-sub">O site está quase pronto: falta ligar o banco de dados. Tente de novo em alguns minutos.</p>');
     if (!st.configurado) return nvTelaCriar();
     nvTelaEntrar();
   }catch(e){ nvTelaEntrar('Sem conexão com a nuvem. Confira a internet e tente de novo.'); }
@@ -1317,6 +1376,15 @@ window.restaurarHistoricoNuvem = async function(chave){
     if (!j.dados) throw 0;
     const mes = DB.mesAtual; DB = Object.assign(nvBase(), j.dados, {mesAtual:mes}); saveDB('restauração do histórico'); closeModal(); renderAll(); toast('Cópia restaurada.');
   }catch(e){ toast('Não consegui restaurar essa cópia.'); }
+};
+window.trazerDoNetlify = async function(){
+  if (!confirm('Substituir os dados daqui pelos que estão no endereço antigo (Netlify)?\n\nOs dados atuais ficam guardados em Ajustes → Cópias.')) return;
+  try{
+    const r = await nvFetch('/api/migrar', {method:'POST'});
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) return toast(j.erro||'Não deu para trazer agora.');
+    closeModal(); await nuvemCarregar(); toast('Dados trazidos do endereço antigo.');
+  }catch(e){ toast('Sem conexão. Tente de novo.'); }
 };
 window.sairDaNuvem = function(){ if (!confirm('Sair neste aparelho? Para entrar de novo, vai precisar da senha.')) return; nvGravar(STORE_KEY,''); closeModal(); nvSair(); };
 
@@ -2960,13 +3028,117 @@ window.verMensagem = function(clienteId){
     <div class="msg-preview" id="msgPreview">${esc(msg)}</div>
     ${(()=>{ const cob = cobrancaCliente(clienteId, DB.mesAtual); return Math.abs(cob.saldoAnterior)>0.005 ? `<div class="aviso-saldo">Esta conta mostra ${cob.saldoAnterior>0?`<b>${brl(cob.saldoAnterior)}</b> de meses anteriores`:`um crédito de <b>${brl(-cob.saldoAnterior)}</b> de meses anteriores`}. Se ${esc(nome.split(' ')[0])} está em dia, toque no botão para zerar.<button type="button" class="btn sm ghost" onclick="zerarSaldoAnterior('${clienteId}')">Está em dia: zerar saldo anterior</button></div>` : ''; })()}
     <div class="form-actions">
-      ${waHref?`<a class="btn primary" href="${waHref}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>Abrir no WhatsApp</a>`:''}
+      ${waHref?`<button class="btn primary" onclick="enviarMensagemCliente('${clienteId}', window.__msgAtual); closeModal();"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>Abrir no WhatsApp</button>`:''}
       <button class="btn ghost" onclick="copiarMensagem()">Copiar mensagem</button>
       <button class="btn ghost" onclick="abrirEditorMensagem()">Editar texto</button>
       <button class="btn ghost" onclick="closeModal()">Fechar</button>
     </div>
   `);
   window.__msgAtual = msg;
+};
+
+/* ===================== FILA DE ENVIO (WhatsApp) =====================
+   Mostra uma cliente por vez, com a mensagem pronta (dá para editar). "Enviar" abre a conversa
+   no WhatsApp já com o texto: pelo app do WhatsApp (whatsapp://, sem abrir aba nova) ou pelo
+   WhatsApp Web sempre na mesma aba. O envio fica anotado em DB.envios. */
+const FILA = { filtro:'falta', mostrarEnviadas:false, idx:0, lista:[] };
+function waModo(){ try{ return localStorage.getItem('dgrWaModo')||'app'; }catch(e){ return 'app'; } }
+window.setWaModo = function(m){ try{ localStorage.setItem('dgrWaModo', m); }catch(e){} };
+function abrirWhatsApp(numero, texto){
+  const t = encodeURIComponent(texto);
+  if (waModo()==='web') { window.open(`https://web.whatsapp.com/send?phone=${numero}&text=${t}`, 'gc-whatsapp'); return; }
+  location.href = `whatsapp://send?phone=${numero}&text=${t}`;
+}
+function ultimoEnvio(clienteId, mes){
+  const l = (DB.envios||[]).filter(e=>e.clienteId===clienteId && e.mes===mes);
+  return l.length ? l[l.length-1] : null;
+}
+function fmtEnvio(iso){ const d=new Date(iso); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function registrarEnvio(clienteId, tipo){
+  DB.envios = (DB.envios||[]).concat([{clienteId, mes:DB.mesAtual, tipo, em:new Date().toISOString()}]).slice(-3000);
+  saveDB('mensagem enviada');
+}
+function tipoMensagem(clienteId){ const st = cobrancaCliente(clienteId, DB.mesAtual).status; return st==='Tudo certo'?'quitado':st==='Crédito'?'credito':'cobranca'; }
+window.enviarMensagemCliente = function(clienteId, texto){
+  const c = getCliente(clienteId); const n = waNumero(c && c.telefone);
+  if (!n) return toast('Essa cliente não tem telefone cadastrado.');
+  abrirWhatsApp(n, texto || buildMensagem(clienteId, DB.mesAtual));
+  registrarEnvio(clienteId, tipoMensagem(clienteId));
+  renderAll();
+};
+function filaMontar(){
+  const ids = clientesComMovimento(DB.mesAtual).sort((a,b)=>nomeCliente(a).localeCompare(nomeCliente(b),'pt-BR'));
+  const todos = ids.map(id=>({id, st:cobrancaCliente(id, DB.mesAtual).status}));
+  const conta = {falta:0, quitado:0, credito:0, todas:todos.length};
+  todos.forEach(x=>{ if (x.st==='Falta pagar') conta.falta++; else if (x.st==='Crédito') conta.credito++; else conta.quitado++; });
+  const passa = x => FILA.filtro==='todas' || (FILA.filtro==='falta'&&x.st==='Falta pagar') || (FILA.filtro==='quitado'&&x.st==='Tudo certo') || (FILA.filtro==='credito'&&x.st==='Crédito');
+  const doFiltro = todos.filter(passa);
+  const enviadas = doFiltro.filter(x=>ultimoEnvio(x.id, DB.mesAtual)).length;
+  FILA.lista = doFiltro.filter(x=>FILA.mostrarEnviadas || !ultimoEnvio(x.id, DB.mesAtual)).map(x=>x.id);
+  if (FILA.idx>=FILA.lista.length) FILA.idx = Math.max(0, FILA.lista.length-1);
+  return {conta, enviadas, total:doFiltro.length};
+}
+window.abrirFilaEnvio = function(){ FILA.idx = 0; FILA.filtro = 'falta'; if (!filaMontar().conta.falta) FILA.filtro = 'todas'; filaRender(); };
+function filaRender(){
+  const {conta, enviadas, total} = filaMontar();
+  const chip = (k,rot)=>`<button type="button" class="fila-chip ${FILA.filtro===k?'on':''}" onclick="filaFiltro('${k}')">${rot} <span>${conta[k]}</span></button>`;
+  const id = FILA.lista[FILA.idx];
+  let corpo;
+  if (!id){
+    corpo = `<div class="fila-vazia"><div class="fila-ok">✓</div><b>${total? 'Todas as mensagens deste grupo foram enviadas.' : 'Ninguém neste grupo em '+esc(monthLabel(DB.mesAtual))+'.'}</b>${total&&!FILA.mostrarEnviadas?`<span>Marque “Mostrar já enviadas” para reenviar alguma.</span>`:''}</div>`;
+  } else {
+    const c = getCliente(id); const cob = cobrancaCliente(id, DB.mesAtual); const n = waNumero(c && c.telefone);
+    const env = ultimoEnvio(id, DB.mesAtual);
+    const iniciais = nomeCliente(id).split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();
+    const situ = cob.status==='Falta pagar' ? `Falta pagar ${brl(cob.totalAberto)}` : cob.status==='Crédito' ? `Crédito de ${brl(-cob.totalAberto)}` : 'Tudo pago';
+    corpo = `
+      <div class="fila-chat">
+        <div class="fila-contato"><div class="fila-av">${esc(iniciais)}</div><div><b>${esc(nomeCliente(id))}</b><span>${n?esc(c.telefone):'sem telefone'} · ${situ}</span></div></div>
+        <div class="fila-bolha-wrap"><textarea id="filaTexto" class="fila-bolha" rows="9">${esc(buildMensagem(id, DB.mesAtual))}</textarea></div>
+        ${env?`<div class="fila-enviada">✓ Enviada em ${fmtEnvio(env.em)}</div>`:''}
+      </div>
+      ${n?'':`<div class="fila-tel"><input id="filaTel" type="tel" placeholder="WhatsApp de ${esc(nomeCliente(id).split(' ')[0])}: (85) 9xxxx-xxxx"><button type="button" class="btn sm primary" onclick="filaSalvarTel('${id}')">Salvar telefone</button></div>`}
+      <div class="fila-acoes">
+        <button type="button" class="btn ghost" onclick="filaMover(-1)" ${FILA.idx===0?'disabled':''}>‹ Anterior</button>
+        <button type="button" class="btn ghost" onclick="filaMover(1)" ${FILA.idx>=FILA.lista.length-1?'disabled':''}>Pular ›</button>
+        <button type="button" class="btn ghost" onclick="filaCopiar()">Copiar</button>
+        <button type="button" class="btn primary" onclick="filaEnviar()" ${n?'':'disabled'}><svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg> Enviar no WhatsApp</button>
+      </div>`;
+  }
+  const html = `
+    <div class="modal-head"><h3>Fila de envio · ${esc(monthLabel(DB.mesAtual))}</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="fila-chips">${chip('falta','Falta pagar')}${chip('quitado','Quitadas')}${chip('credito','Crédito')}${chip('todas','Todas')}</div>
+    <div class="fila-prog"><span>${FILA.lista.length? `${FILA.idx+1} de ${FILA.lista.length}` : '0 na fila'}</span><span>✓ ${enviadas} de ${total} enviadas</span>
+      <label><input type="checkbox" ${FILA.mostrarEnviadas?'checked':''} onchange="filaMostrarEnviadas(this.checked)"> Mostrar já enviadas</label></div>
+    ${FILA.lista.length? `<div class="fila-barra"><i style="width:${total?Math.round(enviadas/total*100):0}%"></i></div>`:''}
+    ${corpo}
+    <div class="fila-modo"><span>Abrir com:</span>
+      <label><input type="radio" name="waModo" ${waModo()==='app'?'checked':''} onchange="setWaModo('app')"> App do WhatsApp <small>(não abre aba nova)</small></label>
+      <label><input type="radio" name="waModo" ${waModo()==='web'?'checked':''} onchange="setWaModo('web')"> WhatsApp Web <small>(sempre na mesma aba)</small></label>
+    </div>`;
+  if (document.getElementById('modalOverlay').classList.contains('open') && document.querySelector('.fila-prog')) document.getElementById('modalBody').innerHTML = html;
+  else openModal(html);
+}
+window.filaFiltro = function(k){ FILA.filtro = k; FILA.idx = 0; filaRender(); };
+window.filaMostrarEnviadas = function(v){ FILA.mostrarEnviadas = v; FILA.idx = 0; filaRender(); };
+window.filaMover = function(d){ FILA.idx = Math.min(Math.max(0, FILA.idx+d), Math.max(0, FILA.lista.length-1)); filaRender(); };
+window.filaCopiar = function(){
+  const t = (document.getElementById('filaTexto')||{}).value||'';
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Mensagem copiada.'), ()=>toast('Não deu para copiar.'));
+};
+window.filaSalvarTel = function(id){
+  const v = (document.getElementById('filaTel').value||'').trim();
+  if (waNumero(v).length<12) return toast('Confira o número (com DDD).');
+  const c = getCliente(id); c.telefone = v; saveDB('telefone da cliente'); filaRender();
+};
+window.filaEnviar = function(){
+  const id = FILA.lista[FILA.idx]; if (!id) return;
+  const c = getCliente(id); const n = waNumero(c && c.telefone); if (!n) return;
+  const texto = document.getElementById('filaTexto').value;
+  abrirWhatsApp(n, texto);
+  registrarEnvio(id, tipoMensagem(id));
+  if (FILA.mostrarEnviadas) FILA.idx++;
+  filaRender(); renderCobrancas();
 };
 window.abrirEditorMensagem = function(){
   const mod = modelosAtuais();
@@ -3113,7 +3285,8 @@ function renderCobrancas(){
     const txt = cob.status==='Tudo certo'?'Pago':cob.status==='Crédito'?'Crédito':'Pendente';
     const cliente = getCliente(id);
     const waNumber = waNumero(cliente && cliente.telefone);
-    const waHref = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(buildMensagem(id, DB.mesAtual))}` : '';
+    const waHref = waNumber ? 'x' : '';
+    const enviada = ultimoEnvio(id, DB.mesAtual);
     return `
     <div class="cob-card">
       <div class="cob-card-top">
@@ -3132,7 +3305,7 @@ function renderCobrancas(){
       <div class="cob-actions">
         ${!pago?`<button class="btn sm primary" onclick="registrarPagamentoRapido('${id}')">Registrar pagamento</button>`:''}
         <button class="btn sm ghost" onclick="registrarAdiantamento('${id}')">Adiantamento</button>
-        ${waHref?`<a class="btn sm wa" href="${waHref}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>Enviar mensagem</a>`:''}
+        ${waHref?`<button class="btn sm wa" onclick="enviarMensagemCliente('${id}')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>Enviar mensagem</button>`:''}${enviada?`<span class="fila-tag" title="Mensagem enviada pelo app">✓ enviada ${fmtEnvio(enviada.em)}</span>`:''}
         <button class="btn sm ghost" onclick="verMensagem('${id}')">Ver mensagem</button>
       </div>
     </div>
@@ -3247,7 +3420,10 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
       <div class="settings-row">
         <div class="txt"><b>Sair deste aparelho</b><span>Apaga a senha e a cópia guardadas neste navegador</span></div>
         <button class="btn ghost sm" onclick="sairDaNuvem()">Sair</button>
-      </div>` : `<div class="settings-row destaque">
+      </div>${NUVEM_VERCEL?`<div class="settings-row">
+        <div class="txt"><b>Trazer de novo do endereço antigo</b><span>Só se algo foi salvo por engano no gestao-de-compra.netlify.app. Os dados daqui ficam guardados nas Cópias.</span></div>
+        <button class="btn ghost sm" onclick="trazerDoNetlify()">Trazer</button>
+      </div>`:''}` : `<div class="settings-row destaque">
         <div class="txt"><b>Levar meus dados para a nuvem</b><span>Envia tudo deste navegador para ${NUVEM_SITE.replace('https://','')}, para abrir em qualquer aparelho</span></div>
         <button class="btn primary sm" onclick="levarParaNuvem()">Enviar</button>
       </div>`}
