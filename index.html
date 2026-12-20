@@ -1540,7 +1540,12 @@ function preencherModelo(texto, valores){
     .trim();
 }
 function descricaoAutomatica(produto){
-  const limpo = String(produto||'').replace(/\s*\n\s*/g,' ').replace(/\s+\d{1,4},\d{2}\b/g,'').trim();
+  // cada linha é um item: tira o código da revista ("84385 - ") e o preço no fim ("— R$ 379,90")
+  const linhas = String(produto||'').split(/\n+/).map(l=>l
+    .replace(/\s*[—–-]?\s*R\$\s*[\d.]*\d,\d{2}\s*$/,'')
+    .replace(/^\s*\d{3,7}\s*-\s+/,'')
+    .replace(/\s+\d{1,4},\d{2}\b/g,'').trim()).filter(Boolean);
+  const limpo = linhas.join(' + ');
   const partes = limpo.split(/\s*\+\s*|\s+\*\s+/).map(x=>x.trim()).filter(Boolean);
   if (partes.length<=1) return limpo;
   if (partes.length<=3) return partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1];
