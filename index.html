@@ -1635,8 +1635,13 @@ function contaCalc(conta, mesRef){
   if (emRange){
     const ym = ymAdd(ymPrimeiro, idx-1);
     const [yy,mm]=ym.split('-').map(Number);
-    const day = Math.min(Number(conta.primeiroVencimento.slice(8,10)), new Date(yy, mm, 0).getDate());
-    venceEm = new Date(yy, mm-1, day);
+    // boletos com dia diferente em cada mês (ex.: 30/12, 26/01, 22/02, 21/03): usa a data informada da parcela
+    const dv = Array.isArray(conta.vencimentos) ? String(conta.vencimentos[idx-1]||'') : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dv) && dv.slice(0,7)===ym) venceEm = new Date(yy, mm-1, Number(dv.slice(8,10)));
+    else {
+      const day = Math.min(Number(conta.primeiroVencimento.slice(8,10)), new Date(yy, mm, 0).getDate());
+      venceEm = new Date(yy, mm-1, day);
+    }
   }
   let status;
   if (idx>conta.parcelas) status='Quitado';
