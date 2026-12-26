@@ -1184,8 +1184,20 @@ async function nuvemEnviar(){
     if (r.status===409){
       const j = await r.json().catch(()=>({}));
       NV.etag = r.headers.get('ETag')||'';
-      if (j.dados){ nvAplicarRemoto(j.dados); toast('Os dados foram alterados em outro aparelho. Carreguei a versão mais nova — confira e refaça a última alteração, se precisar.'); }
-      NV.pendente=false; NV.ultimoEnvio = nvPayload(); nvEstado('salvo');
+      if (j.dados){
+        // outro aparelho (ou o Claude) salvou antes: junta as duas versões em vez de jogar a sua fora
+        let base=null, local=null; try{ base = JSON.parse(NV.ultimoEnvio||'null'); local = JSON.parse(corpo); }catch(e){}
+        const mesclado = (base && local) ? nvMesclar(base, local, j.dados) : null;
+        const mes = DB.mesAtual;
+        DB = Object.assign(nvBase(), j.dados, {mesAtual: mes}); NV.ultimoEnvio = nvPayload();
+        if (mesclado){
+          DB = Object.assign(nvBase(), mesclado, {mesAtual: mes});
+          try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+          renderAll(); NV.enviando = false;
+          if (nvPayload()!==NV.ultimoEnvio){ toast('Os dados tinham mudado em outro aparelho. Juntei as duas versões e salvei.'); return nuvemEnviar(); }
+        } else { try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){} renderAll(); toast('Os dados foram alterados em outro aparelho. Carreguei a versão mais nova — confira a última alteração.'); }
+      }
+      NV.pendente=false; nvEstado('salvo');
     } else if (r.ok){
       NV.etag = r.headers.get('ETag')||NV.etag; NV.ultimoEnvio = corpo;
       const j = await r.json().catch(()=>({})); NV.salvoEm = j.salvoEm||new Date().toISOString();
@@ -1197,6 +1209,43 @@ async function nuvemEnviar(){
     clearTimeout(NV.timer); NV.timer = setTimeout(nuvemEnviar, 15000);
   }
   NV.enviando = false;
+}
+/* Junta três versões dos dados: base (última sincronizada), local (este aparelho) e remoto (a nuvem).
+   O que só um lado mudou, vale; listas com id são juntadas item a item; se os dois mudaram o mesmo campo, vale o deste aparelho. */
+const nvJ = v => JSON.stringify(v===undefined?null:v);
+function nvMesclar(base, local, remoto){
+  const b = base||{}, l = local||{}, r = remoto||{};
+  const out = {};
+  new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)]).forEach(k=>{
+    const v = nvMesclarValor(b[k], l[k], r[k]);
+    if (v!==undefined) out[k] = v;
+  });
+  return out;
+}
+function nvMesclarValor(b, l, r){
+  const sb = nvJ(b), sl = nvJ(l), sr = nvJ(r);
+  if (sl===sb) return r;
+  if (sr===sb || sr===sl) return l;
+  const comId = x => Array.isArray(x) && x.every(i=>i && typeof i==='object' && i.id!=null);
+  if (comId(l) && comId(r) && (b===undefined || comId(b))) return nvMesclarLista(b||[], l, r);
+  if (Array.isArray(l) && Array.isArray(r)){ // listas sem id (ex.: envios): une sem repetir
+    const visto = new Set(); return r.concat(l).filter(i=>{ const s=nvJ(i); if (visto.has(s)) return false; visto.add(s); return true; });
+  }
+  const obj = x => x && typeof x==='object' && !Array.isArray(x);
+  if (obj(l) && obj(r) && (b===undefined || b===null || obj(b))) return nvMesclar(b||{}, l, r);
+  return l;
+}
+function nvMesclarLista(b, l, r){
+  const mb = new Map(b.map(x=>[x.id,x])), ml = new Map(l.map(x=>[x.id,x])), mr = new Map(r.map(x=>[x.id,x]));
+  const ids = [...new Set([...r.map(x=>x.id), ...l.map(x=>x.id)])];
+  const out = [];
+  ids.forEach(id=>{
+    const bi = mb.get(id), li = ml.get(id), ri = mr.get(id);
+    if (!li){ if (!bi || nvJ(ri)!==nvJ(bi)) out.push(ri); return; }   // apagado aqui (a não ser que mudou lá) ou novo lá
+    if (!ri){ if (!bi || nvJ(li)!==nvJ(bi)) out.push(li); return; }   // apagado lá (a não ser que mudou aqui) ou novo aqui
+    out.push(nvMesclarValor(bi, li, ri));
+  });
+  return out;
 }
 function nvBase(){ return { compras:[], contas:[], pagamentos:[], clientes:[], produtos: SEED_PRODUTOS.slice(), mesAtual: currentYM(), pixKey:'', diasVencimento:5 }; }
 function nvAplicarRemoto(dados){
@@ -1323,6 +1372,7 @@ async function nuvemIniciar(){
   }catch(e){ nvTelaEntrar('Sem conexão com a nuvem. Confira a internet e tente de novo.'); }
 }
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') nuvemAtualizarSeMudou(); });
+setInterval(()=>{ if (document.visibilityState==='visible') nuvemAtualizarSeMudou(); }, 30000);
 window.addEventListener('online', ()=>{ if (NV.ativo && NV.pendente) nuvemEnviar(); });
 window.addEventListener('beforeunload', e=>{ if (NV.ativo && NV.pendente){ nuvemEnviar(); e.preventDefault(); e.returnValue=''; } });
 
