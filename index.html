@@ -1592,8 +1592,9 @@ function preencherModelo(texto, valores){
 function descricaoAutomatica(produto){
   // cada linha é um item: tira o código da revista ("84385 - ") e o preço no fim ("— R$ 379,90")
   const linhas = String(produto||'').split(/\n+/).map(l=>l
-    .replace(/\s*[—–-]?\s*R\$\s*[\d.]*\d,\d{2}\s*$/,'')
-    .replace(/^\s*\d{3,7}\s*-\s+/,'')
+    .replace(/\s*[—–-]?\s*(valor\s*:?\s*)?R\$\s*[\d.]*\d,\d{2}\s*$/i,'')
+    .replace(/^\s*valor\s*:?\s*$/i,'')
+    .replace(/^\s*\d{3,7}\s*[-:]\s+/,'')
     .replace(/\s+\d{1,4},\d{2}\b/g,'').trim()).filter(Boolean);
   const limpo = linhas.join(' + ');
   const partes = limpo.split(/\s*\+\s*|\s+\*\s+/).map(x=>x.trim()).filter(Boolean);
