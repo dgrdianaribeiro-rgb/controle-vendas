@@ -829,6 +829,12 @@
   .tabs-wrap::before{left:0;background:linear-gradient(90deg,#fff 30%,rgba(255,255,255,0))}
   .tabs-wrap::after{right:0;background:linear-gradient(270deg,#fff 30%,rgba(255,255,255,0))}
   .tabs-wrap.tem-esq::before,.tabs-wrap.tem-dir::after{opacity:1}
+
+  .gp-d15 .gp-neg{color:var(--danger,#E5484D)} .gp-d15 .gp-pos{color:#0E7A43}
+  .gp-d15 .gp-ok{color:#0E7A43;font-weight:700;white-space:nowrap} .gp-d15 .gp-falta{color:var(--danger,#E5484D);font-weight:700;white-space:nowrap}
+  .gp-d15-lim{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;margin-bottom:12px;color:var(--ink-60,#475467)}
+  .gp-d15-lim input{width:110px}
+  .gp-d15 tr.neg td:first-child b{color:var(--danger,#E5484D)}
 </style>
 </head>
 <body>
@@ -3781,7 +3787,7 @@ function renderGestao(){
   else if (gpAba==='contas') box.innerHTML = `<div class="gp-toggle"><button type="button" class="${gpContasModo==='cartao'?'on':''}" onclick="setGpContasModo('cartao')">Por cartão</button><button type="button" class="${gpContasModo==='data'?'on':''}" onclick="setGpContasModo('data')">Por data</button></div>` + (gpContasModo==='data' ? gpViewData(M) : gpViewContas(M, lista));
   else if (gpAba==='entradas') box.innerHTML = gpViewReceitas(M) + `<h3 class="gp-h3">Por quinzena</h3>` + gpViewQuinzenas(M);
   else if (gpAba==='gastos') box.innerHTML = gpViewDiaADia(M);
-  else box.innerHTML = gpViewAnalise(M, 'analise') + `<h3 class="gp-h3">Próximos 12 meses</h3>` + gpViewPrevisao(mes);
+  else box.innerHTML = gpViewAnalise(M, 'analise') + `<h3 class="gp-h3">Dia 15 e fim do mês · próximos 12 meses</h3>` + gpViewDia15(mes) + `<h3 class="gp-h3">Próximos 12 meses</h3>` + gpViewPrevisao(mes);
 }
 
 /* Início: uma coisa de cada vez — o número do mês, o que vence agora e no máximo 3 avisos */
@@ -3971,6 +3977,38 @@ function gpViewQuinzenas(M){
   return aviso + `<div class="gp-duo">${q(1)}${q(2)}</div>${(semDia.sai||semDia.ent)?`<div style="margin-top:12px">${q(0)}</div>`:''}`;
 }
 
+/* Quanto fica na conta no dia 15 (depois das contas da 1ª quinzena) e no fim de cada mês,
+   e se o cartão usado "em rodízio" (passa à vista, paga a fatura, passa de novo) cobre o buraco. */
+function gpViewDia15(mesIni){
+  const limite = Number(DB.gpLimiteRodizio)>0 ? Number(DB.gpLimiteRodizio) : 1500;
+  const meses = Array.from({length:12}, (_,i)=>ymAdd(mesIni, i));
+  let saldo = round2(Number((DB.gpSaldoIni||{})[mesIni])||0);
+  const saldoInicio = saldo;
+  let livreDesde = null;
+  const linhas = meses.map(m=>{
+    const M = gpMes(m), Q = M.quinz;
+    const q = n => (Q[n].ent - (n===1 ? M.saldoIni : 0)) - Q[n].folha - Q[n].sai - (Q[n].dia||0);
+    const d15 = round2(saldo + q(1));
+    const fim = round2(d15 + q(2) + q(0));
+    saldo = fim;
+    const pior = Math.min(d15, fim);
+    if (pior>=0 && !livreDesde) livreDesde = m; else if (pior<0) livreDesde = null;
+    return {m, d15, fim, pior};
+  });
+  const val = v => `<b class="${v<0?'gp-neg':'gp-pos'}">${v<0?'−':''}${brl(Math.abs(v))}</b>`;
+  const cartao = p => p>=0 ? '<span class="gp-ok">✅ não precisa</span>' : (p+limite>=0 ? `<span class="gp-ok">✅ cobre</span>` : `<span class="gp-falta">❌ faltam ${brl(-(p+limite))}</span>`);
+  return `<div class="gp-card gp-d15">
+    <p class="hint" style="margin:0 0 10px">Começa com <b>${brl(saldoInicio)}</b> em conta no dia 1º de ${esc(monthLabel(mesIni))}. Conta só o dinheiro pessoal (sem vendas e pedidos) e o dia a dia pelos limites (metade em cada quinzena).</p>
+    <div class="gp-d15-lim">Cartão em rodízio (passa à vista, paga e passa de novo): limite de
+      <input type="number" min="0" step="50" value="${limite}" onchange="setLimiteRodizio(this.value)" aria-label="Limite do cartão em rodízio"></div>
+    <div class="table-wrap"><table class="table gp-d15-tab"><thead><tr><th>Mês</th><th class="num">No dia 15</th><th class="num">No fim do mês</th><th>Cartão de ${brl(limite)}</th></tr></thead>
+    <tbody>${linhas.map(l=>`<tr class="${l.pior<0?'neg':''}"><td data-label="Mês"><b>${esc(monthLabelShort(l.m))}</b></td>
+      <td data-label="No dia 15" class="num">${val(l.d15)}</td><td data-label="No fim do mês" class="num">${val(l.fim)}</td>
+      <td data-label="Cartão de ${brl(limite)}">${cartao(l.pior)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint" style="margin:10px 2px 0">${livreDesde?`A partir de <b>${esc(monthLabel(livreDesde))}</b> as contas fecham sem precisar do cartão.`:'Nos próximos 12 meses ainda falta dinheiro em algum momento.'} Valor negativo = quanto falta naquele dia. Gastar acima dos limites do dia a dia aumenta a falta.</p>
+  </div>`;
+}
+window.setLimiteRodizio = function(v){ DB.gpLimiteRodizio = Math.max(0, Number(v)||0); saveDB('limite do cartão em rodízio'); renderGestao(); };
 function gpViewPrevisao(mesIni){
   const meses = Array.from({length:12}, (_,i)=>ymAdd(mesIni, i));
   // média real do dia a dia (Budget): o quanto você costuma gastar de verdade
