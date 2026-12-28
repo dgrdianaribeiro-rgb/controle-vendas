@@ -841,7 +841,7 @@
     <button class="tab-btn" data-tab="pagamentos">Pagamentos</button>
     <button class="tab-btn" data-tab="contas">Minhas Contas</button>
     <button class="tab-btn" data-tab="previsao">Previsão 6 Meses</button>
-    <button class="tab-btn tab-gestao" data-tab="gestao">Gestão de Parcelas</button>
+    <button class="tab-btn tab-gestao" data-tab="gestao">Contas pessoais · Diana</button>
   </div>
 </div>
 
@@ -1059,8 +1059,8 @@
   <section class="tabpanel" id="tab-gestao">
     <div class="gp-topo">
       <div>
-        <h2>Gestão de Parcelas</h2>
-        <p>Seu dinheiro pessoal, separado das vendas.</p>
+        <h2>Acompanhamento pessoal de Diana</h2>
+        <p>Só as suas contas pessoais: cartões, empréstimos, faculdade, saúde, assinaturas e o dia a dia. Pedidos Boticário/Natura e clientes ficam nas outras abas.</p>
       </div>
       <button class="btn primary gp-add" onclick="abrirMenuAdicionarGp()" aria-label="Adicionar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
@@ -1394,7 +1394,7 @@ window.levarParaNuvem = async function(){
     const g = await nvFetch('/api/dados', {}, senha);
     if (g.status===401) return alert('Senha incorreta.');
     const atual = await g.json();
-    const resumo = `${DB.clientes.length} clientes, ${DB.compras.length} vendas, ${DB.pagamentos.length} pagamentos, ${(DB.contas||[]).length} contas e ${(DB.parcelamentos||[]).length} itens da Gestão de Parcelas`;
+    const resumo = `${DB.clientes.length} clientes, ${DB.compras.length} vendas, ${DB.pagamentos.length} pagamentos, ${(DB.contas||[]).length} contas e ${(DB.parcelamentos||[]).length} itens das contas pessoais`;
     if (atual.dados){
       const quando = atual.meta && atual.meta.salvoEm ? new Date(atual.meta.salvoEm).toLocaleString('pt-BR') : 'antes';
       if (!confirm(`A nuvem já tem dados (salvos em ${quando}). Substituir pelos deste navegador?\n\nVai enviar: ${resumo}.\n\nA versão que está na nuvem fica guardada no histórico.`)) return;
@@ -4665,7 +4665,7 @@ function gpImportarDoLink(){
   const porGrupo = {};
   novas.forEach(c=>{ const g=porGrupo[c.grupo]=porGrupo[c.grupo]||{n:0,t:0}; g.n++; if (gpOcorre(c, ref)) g.t=round2(g.t+c.valor); });
   openModal(`
-    <div class="modal-head"><h3>Adicionar à Gestão de Parcelas</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="modal-head"><h3>Adicionar às contas pessoais</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     ${novas.length||novasRec.length||ajustes.length||gruposMudam.length||Object.keys(pacote.saldoIni||{}).length||Object.keys(pacote.metaMes||{}).length||(pacote.categorias||[]).length ? `
       <div class="lista-resumo"><b>${novas.length} conta(s)</b>${novasRec.length?` e <b>${novasRec.length} recebimento(s)</b>`:''} novo(s)${ajustes.length||gruposMudam.filter(g=>pacote.gruposSet[g].dia).length?` · <b>${ajustes.length+gruposMudam.filter(g=>pacote.gruposSet[g].dia).length} ajuste(s)</b>`:''}. Valores de ${esc(monthLabel(ref))}:</div>
       ${(pacote.categorias||[]).map(c=>`<div class="lista-item"><div><b>Dia a dia: ${esc(c.nome || ((DB.gpCategorias.find(x=>x.id===c.id)||{}).nome) || '')}</b> · <span class="hint">limite por mês</span></div><div class="val">${brl(c.limite||0)}</div></div>`).join('')}
