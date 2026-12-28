@@ -805,6 +805,18 @@
 
   /* setas e barrinha do menu de abas (quando não cabe na tela) */
   .tabs-wrap{position:relative;background:#fff}
+  .rolagem-wrap{position:relative}
+  .rolagem-wrap > .tabs-seta{top:28px;transform:none}
+  @media (min-width:781px){
+    .table-wrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#C7CEDB transparent}
+    .table-wrap::-webkit-scrollbar{height:6px} .table-wrap::-webkit-scrollbar-thumb{background:#C7CEDB;border-radius:999px}
+    .table.gp-prev{min-width:980px} .table.gp-prev td:last-child{min-width:320px}
+    .table.gp-prev td.num, .table.gp-prev th.num{white-space:nowrap}
+  }
+  .rolagem-wrap::before,.rolagem-wrap::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s;border-radius:18px}
+  .rolagem-wrap::before{left:0;background:linear-gradient(90deg,#fff 20%,rgba(255,255,255,0))}
+  .rolagem-wrap::after{right:0;background:linear-gradient(270deg,#fff 20%,rgba(255,255,255,0))}
+  .rolagem-wrap.tem-esq::before,.rolagem-wrap.tem-dir::after{opacity:1}
   .tabs-wrap .tabs{scrollbar-width:thin;scrollbar-color:#C7CEDB transparent;scroll-behavior:smooth}
   .tabs-wrap .tabs::-webkit-scrollbar{display:block;height:4px}
   .tabs-wrap .tabs::-webkit-scrollbar-thumb{background:#C7CEDB;border-radius:999px}
@@ -1836,20 +1848,31 @@ document.getElementById('tabs').addEventListener('click', e=>{
 /* ===================== MONTH SWITCH ===================== */
 function refreshMonthLabel(){ document.getElementById('monthLabel').textContent = monthLabelShort(DB.mesAtual).replace(/^(\w)/,c=>c.toUpperCase()); document.getElementById('monthLabel').title = monthLabel(DB.mesAtual); }
 
-/* Menu de abas: setas ‹ › e barrinha quando as abas não cabem na tela; a aba escolhida fica sempre à vista */
-(function(){
-  const tabs = document.getElementById('tabs'); if (!tabs || tabs.parentElement.classList.contains('tabs-wrap')) return;
-  const wrap = document.createElement('div'); wrap.className = 'tabs-wrap';
-  tabs.parentNode.insertBefore(wrap, tabs); wrap.appendChild(tabs);
-  const seta = (lado, d) => { const b = document.createElement('button'); b.type='button'; b.className='tabs-seta '+lado; b.setAttribute('aria-label', lado==='esq'?'Ver abas à esquerda':'Ver mais abas');
+/* Setas ‹ › e barrinha para tudo que rola para o lado: o menu de abas e as tabelas largas */
+function setasLaterais(scroller, wrapClasse){
+  if (!scroller || scroller.__setas) return; scroller.__setas = true;
+  const wrap = document.createElement('div'); wrap.className = wrapClasse;
+  scroller.parentNode.insertBefore(wrap, scroller); wrap.appendChild(scroller);
+  const seta = (lado, d) => { const b = document.createElement('button'); b.type='button'; b.className='tabs-seta '+lado; b.setAttribute('aria-label', lado==='esq'?'Ver à esquerda':'Ver mais à direita');
     b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"></path></svg>`;
-    b.onclick = ()=> tabs.scrollBy({left:(lado==='esq'?-1:1)*Math.max(160, tabs.clientWidth*0.7), behavior:'smooth'}); wrap.appendChild(b); return b; };
+    b.onclick = ()=> scroller.scrollBy({left:(lado==='esq'?-1:1)*Math.max(160, scroller.clientWidth*0.7), behavior:'smooth'}); wrap.appendChild(b); return b; };
   const esq = seta('esq','M15 18l-6-6 6-6'), dir = seta('dir','M9 18l6-6-6-6');
-  const atualizar = ()=>{ const max = tabs.scrollWidth - tabs.clientWidth; const temEsq = tabs.scrollLeft > 4, temDir = tabs.scrollLeft < max - 4;
+  const atualizar = ()=>{ const max = scroller.scrollWidth - scroller.clientWidth; const temEsq = scroller.scrollLeft > 4, temDir = scroller.scrollLeft < max - 4;
     esq.hidden = !temEsq; dir.hidden = !temDir; wrap.classList.toggle('tem-esq', temEsq); wrap.classList.toggle('tem-dir', temDir); };
-  tabs.addEventListener('scroll', atualizar, {passive:true}); window.addEventListener('resize', atualizar);
-  tabs.addEventListener('click', e=>{ const b = e.target.closest('.tab-btn'); if (b) setTimeout(()=>b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}), 30); });
+  scroller.addEventListener('scroll', atualizar, {passive:true}); window.addEventListener('resize', atualizar);
+  if (window.ResizeObserver) new ResizeObserver(atualizar).observe(scroller);
   setTimeout(atualizar, 50); atualizar();
+  return atualizar;
+}
+(function(){
+  const tabs = document.getElementById('tabs'); if (!tabs) return;
+  setasLaterais(tabs, 'tabs-wrap');
+  tabs.addEventListener('click', e=>{ const b = e.target.closest('.tab-btn'); if (b) setTimeout(()=>b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}), 30); });
+  // tabelas largas (desenhadas depois, a cada render)
+  let t = null;
+  const aplicar = ()=>{ document.querySelectorAll('.table-wrap').forEach(el=>{ if (!el.__setas && el.isConnected) setasLaterais(el, 'rolagem-wrap'); }); };
+  new MutationObserver(()=>{ clearTimeout(t); t = setTimeout(aplicar, 60); }).observe(document.body, {childList:true, subtree:true});
+  aplicar();
 })();
 document.getElementById('monthPrev').addEventListener('click', ()=>{ DB.mesAtual = ymAdd(DB.mesAtual,-1); saveDB(); renderAll(); });
 document.getElementById('monthNext').addEventListener('click', ()=>{ DB.mesAtual = ymAdd(DB.mesAtual,1); saveDB(); renderAll(); });
